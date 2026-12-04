@@ -9,8 +9,8 @@
 package main
 
 import (
-	"github.com/highfivelabs/krm-rest-runtime/mcpserver"
 	extensions "github.com/highfivelabs/baseten-krm-extensions"
+	"github.com/highfivelabs/krm-rest-runtime/mcpserver"
 )
 
 func main() {
