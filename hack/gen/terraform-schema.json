@@ -1,0 +1,288 @@
+{
+ "provider": "basetenlabs/baseten",
+ "resources": {
+  "baseten_model": {
+   "attributes": {
+    "created_at": {
+     "computed": true
+    },
+    "deletion_protection": {
+     "computed": true,
+     "optional": true,
+     "type": "bool"
+    },
+    "deployment_id": {
+     "computed": true
+    },
+    "environment_deletion_protection": {
+     "computed": true,
+     "optional": true,
+     "type": "bool"
+    },
+    "environments": {
+     "nested": {
+      "attributes": {
+       "autoscaling": {
+        "computed": true,
+        "nested": {
+         "attributes": {
+          "autoscaling_window": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "concurrency_target": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "max_replica": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "max_scale_down_rate": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "min_replica": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "scale_down_delay": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "target_in_flight_tokens": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "target_utilization_percentage": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       },
+       "created_at": {
+        "computed": true
+       },
+       "instance_type_name": {
+        "computed": true
+       },
+       "promotion": {
+        "computed": true,
+        "nested": {
+         "attributes": {
+          "promotion_cleanup_strategy": {
+           "computed": true,
+           "optional": true,
+           "type": "string"
+          },
+          "ramp_up_duration_seconds": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "ramp_up_while_promoting": {
+           "computed": true,
+           "optional": true,
+           "type": "bool"
+          },
+          "redeploy_on_promotion": {
+           "computed": true,
+           "optional": true,
+           "type": "bool"
+          },
+          "rolling_deploy": {
+           "computed": true,
+           "nested": {
+            "attributes": {
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "max_surge_percent": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "max_unavailable_percent": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "replica_overhead_percent": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "stabilization_time_seconds": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "strategy": {
+              "computed": true,
+              "optional": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       }
+      },
+      "nesting_mode": "map"
+     },
+     "optional": true
+    },
+    "id": {
+     "computed": true,
+     "optional": true,
+     "type": "string"
+    },
+    "name": {
+     "computed": true,
+     "optional": true,
+     "type": "string"
+    },
+    "push": {
+     "nested": {
+      "attributes": {
+       "config": {
+        "optional": true,
+        "type": "dynamic"
+       },
+       "config_dir": {
+        "optional": true,
+        "type": "string"
+       },
+       "deploy_timeout_minutes": {
+        "optional": true,
+        "type": "number"
+       },
+       "deployment_name": {
+        "optional": true,
+        "type": "string"
+       },
+       "environment": {
+        "optional": true,
+        "type": "string"
+       },
+       "labels": {
+        "optional": true,
+        "type": [
+         "map",
+         "string"
+        ]
+       },
+       "preserve_env_instance_type": {
+        "optional": true,
+        "type": "bool"
+       },
+       "source_hash": {
+        "computed": true,
+        "optional": true,
+        "type": "string"
+       },
+       "triggers": {
+        "optional": true,
+        "type": [
+         "map",
+         "string"
+        ]
+       },
+       "wait": {
+        "optional": true,
+        "type": "bool"
+       }
+      },
+      "nesting_mode": "single"
+     },
+     "optional": true
+    },
+    "team_id": {
+     "computed": true,
+     "optional": true,
+     "type": "string"
+    },
+    "team_name": {
+     "computed": true,
+     "optional": true,
+     "type": "string"
+    },
+    "timeouts": {
+     "nested": {
+      "attributes": {
+       "create": {
+        "optional": true,
+        "type": "string"
+       },
+       "update": {
+        "optional": true,
+        "type": "string"
+       }
+      },
+      "nesting_mode": "single"
+     },
+     "optional": true
+    }
+   }
+  },
+  "baseten_secret": {
+   "attributes": {
+    "created_at": {
+     "computed": true
+    },
+    "deletion_protection": {
+     "computed": true,
+     "optional": true,
+     "type": "bool"
+    },
+    "id": {
+     "computed": true
+    },
+    "name": {
+     "required": true,
+     "type": "string"
+    },
+    "team_id": {
+     "computed": true,
+     "optional": true,
+     "type": "string"
+    },
+    "team_name": {
+     "computed": true,
+     "optional": true,
+     "type": "string"
+    },
+    "value_wo": {
+     "required": true,
+     "sensitive": true,
+     "type": "string"
+    },
+    "value_wo_version": {
+     "required": true,
+     "type": "number"
+    }
+   }
+  }
+ },
+ "source": "terraform providers schema -json (terraform 1.5.4); facts only (no descriptions: the provider is MPL-2.0)",
+ "terraform": "1.5.4",
+ "version": "0.1.0"
+}

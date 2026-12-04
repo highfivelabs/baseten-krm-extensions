@@ -1,0 +1,16 @@
+service,resources_total,resources_official,resources_ours_beyond,pct_covered
+access,4,0,0,0.0
+drives,1,0,0,0.0
+environment_groups,1,0,0,0.0
+gateway,1,0,0,0.0
+grid,5,0,0,0.0
+library_listings,2,0,0,0.0
+loops,2,0,0,0.0
+models,3,0,2,66.7
+organizations,1,0,0,0.0
+sandboxes,4,0,0,0.0
+secrets,1,0,1,100.0
+service_accounts,1,0,0,0.0
+teams,4,0,1,25.0
+training,1,0,0,0.0
+training_projects,2,0,0,0.0

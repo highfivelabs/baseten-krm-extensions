@@ -1,0 +1,33 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/models/example-model-id/environments",
+      "body": "{\"name\":\"example-name\"}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"autoscaling_schedules\":\"example-autoscaling-schedules\",\"candidate_deployment\":\"example-candidate-deployment\",\"created_at\":\"2000-01-01T00:00:00Z\",\"current_deployment\":\"example-current-deployment\",\"in_progress_promotion\":\"example-in-progress-promotion\",\"instance_type\":{\"gpu_count\":1,\"gpu_memory_limit_mib\":\"example-gpu-memory-limit-mib\",\"gpu_type\":\"example-gpu-type\",\"id\":\"example-id\",\"memory_limit_mib\":1,\"millicpu_limit\":1,\"name\":\"example-name\"},\"model_id\":\"example-model-id\",\"name\":\"example-name\",\"traffic_routing\":\"example-traffic-routing\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models/example-model-id/environments/example-name",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"autoscaling_schedules\":\"example-autoscaling-schedules\",\"candidate_deployment\":\"example-candidate-deployment\",\"created_at\":\"2000-01-01T00:00:00Z\",\"current_deployment\":\"example-current-deployment\",\"in_progress_promotion\":\"example-in-progress-promotion\",\"instance_type\":{\"gpu_count\":1,\"gpu_memory_limit_mib\":\"example-gpu-memory-limit-mib\",\"gpu_type\":\"example-gpu-type\",\"id\":\"example-id\",\"memory_limit_mib\":1,\"millicpu_limit\":1,\"name\":\"example-name\"},\"model_id\":\"example-model-id\",\"name\":\"example-name\",\"traffic_routing\":\"example-traffic-routing\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/models/example-model-id/environments/example-name",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models/example-model-id/environments/example-name",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}
