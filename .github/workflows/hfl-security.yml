@@ -8,7 +8,7 @@ name: hfl-security
 
 on:
   schedule:
-    - cron: "40 8 * * 2"
+    - cron: "20 9 * * 2"
   push:
     branches: [main]
   workflow_dispatch:
