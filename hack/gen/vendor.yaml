@@ -1,0 +1,70 @@
+# Inputs to krm-rest-runtime/gen/krmgen.py. The spec is pinned to the commit in its url;
+# hack/gen/fetch-specs.sh downloads it. overrides: map (Terraform type -> API item path),
+# exclude (Terraform types), excludePaths (API item paths).
+#
+# Baseten serves its management API's spec live at https://api.baseten.co/v1/spec.
+# The same file, byte for byte (checked 2026-12-04), is committed in Baseten's Go
+# SDK, basetenlabs/baseten-go (MIT), at internal/tools/apigen/specs/management.json;
+# the url pins that commit.
+vendor: baseten
+title: Baseten
+groupSuffix: baseten.hfl.dev
+connectionKind: Connection
+credentialKeys:
+- apiKey
+baseURLHelp: 'Baseten management API base URL (the paths carry /v1); default https://api.baseten.co.'
+terraform:
+  provider: basetenlabs/baseten
+  prefix: baseten
+  gaps: terraform-gaps.json
+specs:
+- file: specs/baseten.json
+  url: https://raw.githubusercontent.com/basetenlabs/baseten-go/bf29b40a36daef871c47528b86b9892c09c8be24/internal/tools/apigen/specs/management.json
+overrides:
+  map:
+    # baseten_model manages a model and, in its environments map, the
+    # model's environments (model_environment.go): one kind each.
+    baseten_model:
+    - /v1/models/{model_id}
+    - /v1/models/{model_id}/environments/{env_name}
+    baseten_secret:
+    - /v1/secrets/{secret_name}
+    - /v1/teams/{team_id}/secrets/{secret_name}
+  kindNames:
+    /v1/models/{model_id}/environments/{env_name}: ModelEnvironment
+    /v1/teams/{team_id}/secrets/{secret_name}: TeamSecret
+  # Secrets have no GET of one: each is found by name in its list.
+  readFrom:
+    /v1/secrets/{secret_name}: {path: '/v1/secrets', field: name, list: secrets}
+    /v1/teams/{team_id}/secrets/{secret_name}: {path: '/v1/teams/{team_id}/secrets', field: name, list: secrets}
+  # POST /v1/models answers {model, deployment}: the model's ID is model.id.
+  # Secrets are named by the caller and deleted by name; their "id" is
+  # another, opaque identifier.
+  idFrom:
+    /v1/models/{model_id}: model/id
+    /v1/secrets/{secret_name}: name
+    /v1/teams/{team_id}/secrets/{secret_name}: name
+    /v1/models/{model_id}/environments/{env_name}: name
+  # A secret's value is replaced by the same POST that makes it (an upsert
+  # by name), which names the secret in its body.
+  updates:
+    /v1/secrets/{secret_name}: {path: '/v1/secrets', method: post}
+    /v1/teams/{team_id}/secrets/{secret_name}: {path: '/v1/teams/{team_id}/secrets', method: post}
+  # The name is the secret's identity: a changed name would upsert a second
+  # secret, so it is set only by the create, and each update sends it back as
+  # the API holds it.
+  createOnly:
+    # An environment is named by its create only; its update takes no name.
+    /v1/models/{model_id}/environments/{env_name}:
+    - name
+    /v1/models/{model_id}:
+    - source
+    /v1/secrets/{secret_name}:
+    - name
+    /v1/teams/{team_id}/secrets/{secret_name}:
+    - name
+  carry:
+    /v1/secrets/{secret_name}:
+    - name
+    /v1/teams/{team_id}/secrets/{secret_name}:
+    - name

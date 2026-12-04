@@ -1,0 +1,12 @@
+{
+  "basetenlabs/baseten": {
+    "tf_version": "0.1.0",
+    "downloads": 3949,
+    "total": 2,
+    "covered_by_operators": [],
+    "gaps": [
+      "baseten_model",
+      "baseten_secret"
+    ]
+  }
+}

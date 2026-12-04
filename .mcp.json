@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "baseten-krm": {
+      "command": "go",
+      "args": ["run", "./cmd/mcp"]
+    }
+  }
+}

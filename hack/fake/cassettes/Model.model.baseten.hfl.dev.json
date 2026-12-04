@@ -1,0 +1,33 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/models",
+      "body": "{\"source\":{}}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"deployments_count\":1,\"development_deployment_id\":\"example-development-deployment-id\",\"id\":\"example-id\",\"instance_type_name\":\"example-instance-type-name\",\"model\":{\"id\":270000001},\"name\":\"example-name\",\"production_deployment_id\":\"example-production-deployment-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models/270000001",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"deployments_count\":1,\"development_deployment_id\":\"example-development-deployment-id\",\"id\":\"example-id\",\"instance_type_name\":\"example-instance-type-name\",\"model\":{\"id\":270000001},\"name\":\"example-name\",\"production_deployment_id\":\"example-production-deployment-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/models/270000001",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models/270000001",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}
