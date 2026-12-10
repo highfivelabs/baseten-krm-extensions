@@ -75,20 +75,24 @@ spec:
                         x-kubernetes-preserve-unknown-fields: true
                       create_environment_if_missing:
                         type: boolean
+                        description: "Whether to create the environment named by environment_name when it doesn't exist; when false, such a push is refused. Set it explicitly: Baseten has announced that the default will change."
                       region:
                         x-kubernetes-preserve-unknown-fields: true
                       preserve_env_instance_type:
                         type: boolean
                       deploy_timeout_minutes:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: From 10 to 1440; unset, the server's default applies.
                       deployment_name:
                         x-kubernetes-preserve-unknown-fields: true
                       labels:
                         x-kubernetes-preserve-unknown-fields: true
                       is_development:
                         type: boolean
+                        description: Pushes to the model's one development deployment, creating or overwriting it. The deployment settings that only apply to published deployments, such as environment_name, must then be left unset.
                       deactivated:
                         type: boolean
+                        description: Creates the deployment without building or starting it; activate it separately.
                       autoscaling_settings:
                         x-kubernetes-preserve-unknown-fields: true
                       request_backpressure_settings:
@@ -105,6 +109,7 @@ spec:
                     x-kubernetes-preserve-unknown-fields: true
                   disable_archive_download:
                     type: boolean
+                    description: Stops the uploaded archive being downloaded. Fixed when the model is created.
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.

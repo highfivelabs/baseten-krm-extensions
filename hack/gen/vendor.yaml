@@ -68,3 +68,15 @@ overrides:
     - name
     /v1/teams/{team_id}/secrets/{secret_name}:
     - name
+
+# CRD descriptions in our own words, for behaviour a schema can't say
+# (krm-rest-runtime's describe:). Never a vendor's text (HFL-1167).
+describe:
+  ModelEnvironment:
+    spec.promotion_settings: A new environment promotes by rolling deployment unless rolling_deploy is false.
+  Model:
+    spec.source.deployment.create_environment_if_missing: 'Whether to create the environment named by environment_name when it doesn''t exist; when false, such a push is refused. Set it explicitly: Baseten has announced that the default will change.'
+    spec.source.deployment.is_development: Pushes to the model's one development deployment, creating or overwriting it. The deployment settings that only apply to published deployments, such as environment_name, must then be left unset.
+    spec.source.deployment.deactivated: Creates the deployment without building or starting it; activate it separately.
+    spec.source.deployment.deploy_timeout_minutes: From 10 to 1440; unset, the server's default applies.
+    spec.source.disable_archive_download: Stops the uploaded archive being downloaded. Fixed when the model is created.

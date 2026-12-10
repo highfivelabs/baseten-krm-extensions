@@ -57,6 +57,7 @@ spec:
                 x-kubernetes-preserve-unknown-fields: true
               promotion_settings:
                 x-kubernetes-preserve-unknown-fields: true
+                description: A new environment promotes by rolling deployment unless rolling_deploy is false.
               request_backpressure_settings:
                 x-kubernetes-preserve-unknown-fields: true
               connectionRef:
