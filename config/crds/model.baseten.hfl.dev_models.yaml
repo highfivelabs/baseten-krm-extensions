@@ -73,6 +73,7 @@ spec:
                         x-kubernetes-preserve-unknown-fields: true
                       environment_name:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: The environment to push to; you need push permission on it. Unset, no environment is chosen.
                       create_environment_if_missing:
                         type: boolean
                         description: "Whether to create the environment named by environment_name when it doesn't exist; when false, such a push is refused. Set it explicitly: Baseten has announced that the default will change."
@@ -80,6 +81,7 @@ spec:
                         x-kubernetes-preserve-unknown-fields: true
                       preserve_env_instance_type:
                         type: boolean
+                        description: Keeps the environment's instance type instead of the one in config. Matters only if environment_name already exists.
                       deploy_timeout_minutes:
                         x-kubernetes-preserve-unknown-fields: true
                         description: From 10 to 1440; unset, the server's default applies.
@@ -89,20 +91,25 @@ spec:
                         x-kubernetes-preserve-unknown-fields: true
                       is_development:
                         type: boolean
-                        description: Pushes to the model's one development deployment, creating or overwriting it. The deployment settings that only apply to published deployments, such as environment_name, must then be left unset.
+                        description: Pushes to the model's single development deployment, creating or overwriting it. Leave environment_name, preserve_env_instance_type and deployment_name at their defaults.
                       deactivated:
                         type: boolean
-                        description: Creates the deployment without building or starting it; activate it separately.
+                        description: Creates the deployment without building or starting it, until you call POST /v1/models/{model_id}/deployments/{deployment_id}/activate. Excludes is_development and environment_name.
                       autoscaling_settings:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: Needs environment_name. Applied over that environment's settings, which keep the result after promotion.
                       request_backpressure_settings:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: Needs environment_name. Applied the same way as autoscaling_settings.
                       autoscaling_schedule_settings:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: Needs environment_name; takes effect on that environment when promotion finishes.
                       promotion_settings_override:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: Needs environment_name. Used for this one promotion; the environment's own settings stay.
                       instance_type_id:
                         x-kubernetes-preserve-unknown-fields: true
+                        description: "Needs environment_name and excludes preserve_env_instance_type: true. Overrides the type in config; the environment adopts it on promotion."
                     required:
                     - config
                   s3_key:
