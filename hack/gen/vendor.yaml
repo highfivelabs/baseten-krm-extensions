@@ -68,3 +68,22 @@ overrides:
     - name
     /v1/teams/{team_id}/secrets/{secret_name}:
     - name
+
+# CRD descriptions in our own words, for behaviour a schema can't say
+# (krm-rest-runtime's describe:). Never a vendor's text (HFL-1167).
+describe:
+  ModelEnvironment:
+    spec.promotion_settings: A new environment promotes by rolling deployment unless rolling_deploy is false.
+  Model:
+    spec.source.deployment.create_environment_if_missing: 'Whether to create the environment named by environment_name when it doesn''t exist; when false, such a push is refused. Set it explicitly: Baseten has announced that the default will change.'
+    spec.source.deployment.is_development: Pushes to the model's single development deployment, creating or overwriting it. Leave environment_name, preserve_env_instance_type and deployment_name at their defaults.
+    spec.source.deployment.deactivated: Creates the deployment without building or starting it, until you call POST /v1/models/{model_id}/deployments/{deployment_id}/activate. Excludes is_development and environment_name.
+    spec.source.deployment.deploy_timeout_minutes: From 10 to 1440; unset, the server's default applies.
+    spec.source.disable_archive_download: Stops the uploaded archive being downloaded. Fixed when the model is created.
+    spec.source.deployment.environment_name: The environment to push to; you need push permission on it. Unset, no environment is chosen.
+    spec.source.deployment.autoscaling_settings: Needs environment_name. Applied over that environment's settings, which keep the result after promotion.
+    spec.source.deployment.request_backpressure_settings: Needs environment_name. Applied the same way as autoscaling_settings.
+    spec.source.deployment.autoscaling_schedule_settings: Needs environment_name; takes effect on that environment when promotion finishes.
+    spec.source.deployment.promotion_settings_override: Needs environment_name. Used for this one promotion; the environment's own settings stay.
+    spec.source.deployment.instance_type_id: 'Needs environment_name and excludes preserve_env_instance_type: true. Overrides the type in config; the environment adopts it on promotion.'
+    spec.source.deployment.preserve_env_instance_type: Keeps the environment's instance type instead of the one in config. Matters only if environment_name already exists.
