@@ -1,0 +1,85 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/access/roles",
+      "body": "{\"kind\":\"TEAM\",\"name\":\"deployer\",\"permissions\":[\"model.read\"]}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"deployer\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/access/roles/270000004",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"deployer\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/access/roles/270000004",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"deployer\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/access/roles/270000004",
+      "body": "{\"name\":\"changed-name\",\"permissions\":[\"model.read\"]}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"changed-name\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/access/roles/270000004",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"changed-name\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/access/roles/270000004",
+      "body": "{\"name\":\"hfl-live-drift\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"hfl-live-drift\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/access/roles/270000004",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"hfl-live-drift\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/access/roles/270000004",
+      "body": "{\"name\":\"changed-name\",\"permissions\":[\"model.read\"]}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"changed-name\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/access/roles/270000004",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"built_in\":true,\"id\":270000004,\"include_roles\":[],\"kind\":\"TEAM\",\"name\":\"changed-name\",\"permissions\":[\"model.read\"],\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/access/roles/270000004",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/access/roles/270000004",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}

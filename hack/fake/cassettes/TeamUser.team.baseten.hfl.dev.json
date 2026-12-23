@@ -1,0 +1,85 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/teams/example-team-id/users",
+      "body": "{\"team_role\":\"TEAM_VIEWER\",\"user_id\":\"example-user-id\"}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"TEAM_VIEWER\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"TEAM_VIEWER\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"TEAM_VIEWER\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "body": "{\"team_role\":\"changed-team_role\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"changed-team_role\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"changed-team_role\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "body": "{\"team_role\":\"hfl-live-drift\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"hfl-live-drift\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"hfl-live-drift\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "body": "{\"team_role\":\"changed-team_role\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"changed-team_role\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"direct_team_role\":\"TEAM_VIEWER\",\"effective_team_role\":\"TEAM_VIEWER\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\",\"team_role\":\"changed-team_role\",\"user_email\":\"example-user-email\",\"user_id\":\"example-user-id\",\"user_name\":\"example-user-name\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/users/example-user-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{}\n"
+    }
+  ]
+}

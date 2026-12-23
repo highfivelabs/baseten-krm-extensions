@@ -13,5 +13,5 @@ import (
 // drift repair, delete. It proves the descriptors and the controller agree;
 // it does not prove Baseten's API behaves as the descriptors say.
 func TestEveryKindOnFake(t *testing.T) {
-	kindtest.EveryKind(t, Types, Vendor, nil)
+	kindtest.EveryKind(t, Types, Vendor, Hooks)
 }
