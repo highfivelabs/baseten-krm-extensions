@@ -1,0 +1,43 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "GET",
+      "path": "/v1/loops/user_config",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"user_config\":{}}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/loops/user_config",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"user_config\":{}}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/loops/user_config",
+      "body": "{\"trainer_accelerator_priority\":[\"H100\"]}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"user_config\":{\"trainer_accelerator_priority\":[\"H100\"]}}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/loops/user_config",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"user_config\":{\"trainer_accelerator_priority\":[\"H100\"]}}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/loops/user_config",
+      "body": "{}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"user_config\":{\"trainer_accelerator_priority\":[\"H100\"]}}\n"
+    }
+  ]
+}

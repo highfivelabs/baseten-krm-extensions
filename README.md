@@ -3,13 +3,15 @@
 Kubernetes kinds for Baseten: models, their environments and secrets, which
 Baseten's own Terraform provider (`basetenlabs/baseten`) manages too, and what
 it does not: teams and access, service accounts and identity federation,
-Gateway endpoints, Grid routes and limits, and organization settings. Baseten
+Gateway endpoints, Grid routes and limits, organization settings, sandboxes,
+model library listings and training. Baseten
 publishes no Kubernetes operator.
 
 By the numbers: `basetenlabs/baseten` 0.1.0 (MIT) has 2
-resources. Of this repository's **21 kinds**, 4 stand in for **2 of 2 (100%)**
-of them, one part of `baseten_model` excepted (below), and 17 are for API
-resources it has no type for. `docs/coverage` counts the whole API.
+resources. Of this repository's **32 kinds**, 4 stand in for **2 of 2 (100%)**
+of them, one part of `baseten_model` excepted (below), and 28 are for API
+resources it has no type for. `docs/coverage` counts the whole API, and its
+`priority.csv` says why a resource has no kind; a test keeps that list whole.
 
 **Readiness:** every kind is `fake`: proven against the fake API built from
 `types.yaml` (`TestEveryKindOnFake`, and the rehearsal cassettes in
@@ -51,7 +53,7 @@ one); `updates` replaces a secret's value with the same upserting POST that
 makes it; `idFrom` takes a model's ID from the create's `{model, deployment}`
 answer and names secrets and environments by their names.
 
-`hooks.go` holds what a descriptor can't say: for eight kinds, Baseten
+`hooks.go` holds what a descriptor can't say: for some kinds, Baseten
 answers a field in another shape than it takes it (a role's included roles
 whole, not by ID), and an update of a role adds to its lists rather than
 replacing them.
@@ -168,6 +170,46 @@ month only is left out too, since a spec would set it again every month.
 outside Kubernetes is taken off again. Baseten lists administrators, who
 always have access, among the managers; the manager reads the team's users to
 tell who they are and leaves them out of the comparison.
+
+### Sandboxes, library, training and deployments
+
+These have no Terraform type either.
+
+| Kind (`<group>.baseten.hfl.dev/v1alpha1`) | Shape | What it manages |
+| --- | --- | --- |
+| `sandbox` `Sandbox`, `SandboxPreview` | crud | A sandbox, and a URL for one of its ports |
+| `sandbox` `SandboxImage`, `SandboxVolume` | crud | An imported image and a persistent volume for sandboxes |
+| `drive` `Drive` | crud | A drive that sandboxes share |
+| `library` `LibraryListing`, `LibraryListingVersion` | crud | A model library listing and its versions |
+| `model` `ModelDeployment` | crud | One more deployment of a model, with its autoscaling |
+| `training` `TrainingProject`, `TrainingJob` | crud | A training project and a job in it |
+| `loops` `LoopsUserConfiguration` | settings | The API key owner's GPU preferences for Loops |
+
+**Ready.** Baseten makes sandboxes, previews, volumes, drives, images and
+deployments after the call answers. Their objects are Ready once Baseten
+says they are up, and not Ready, with the reason, when it says they failed.
+A `TrainingJob` is Ready from the start, and not Ready once it has failed or
+was stopped.
+
+**Deleting.** `Drive`, `SandboxImage`, `SandboxVolume`, `TrainingProject` and
+`TrainingJob` hold data or records that go for good, so each is deleted at Baseten only if
+the object carries `krm.hfl.dev/deletion-policy: delete`.
+
+**What ends on its own.** An object describes what should be there. A
+sandbox that expires, or a training job somebody deletes at Baseten, is made
+again while its object is there; a job runs again, and costs again. Delete
+the object to be done with it. A job that has finished stays as its record
+and is not run again. A preview past its `expires_at` can't be made again, so
+its object is not Ready until you move the time or delete the object.
+
+**Names that exist.** A `SandboxImage` or `TrainingProject` whose name Baseten
+already has takes that one over; an image gets a new version.
+
+**Secrets.** Keep a sandbox's variables in a Kubernetes Secret with
+`spec.secretRefs: {envs: {name, key}}`, where the key holds the whole list as
+JSON (`[{"name": "TOKEN", "value": "..."}]`), and a private image's
+credentials with `docker_config` the same way. A preview's secret header is
+one field: `secretRefs: {request_headers.Authorization: {name, key}}`.
 
 ## For agents (MCP)
 

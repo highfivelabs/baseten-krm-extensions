@@ -72,6 +72,10 @@ func TestReadsCompareInTheSpecsShape(t *testing.T) {
 			`{"gpu_capacities":[],"team_gpu_capacities":[{"team_id":"t2","gpu_type":"H100","limit":8}]}`, true},
 		{"no quotas at all", "TeamTrainingCapacity", `{"team_id":"t1","gpu_type":"H100","max_gpus":8}`, `{"gpu_capacities":[],"team_gpu_capacities":null}`, true},
 
+		{"size in another unit", "SandboxVolume", `{"size":"1Gi"}`, `{"size":1024}`, false},
+		{"size as a number", "SandboxVolume", `{"size":10240}`, `{"size":"10Gi"}`, false},
+		{"another size", "SandboxVolume", `{"size":"20Gi"}`, `{"size":"10Gi"}`, true},
+
 		{"team role", "TeamUser", `{"user_id":"u1","team_role":"TEAM_MEMBER"}`,
 			`{"user_id":"u1","direct_team_role":"TEAM_MEMBER","effective_team_role":"ADMIN"}`, false},
 		{"another team role", "TeamUser", `{"user_id":"u1","team_role":"TEAM_MEMBER"}`,
@@ -100,6 +104,50 @@ func TestRoleUpdateRemovesWhatTheSpecDropped(t *testing.T) {
 	_, sent = call(t, "AccessRole", decode(t, `{"name":"n"}`), http.MethodPatch, now)
 	if len(sent) != 1 {
 		t.Errorf("a role whose spec names no list sent %v", sent)
+	}
+}
+
+// A training job is made inside training_job and updated without it.
+func TestTrainingJobUpdateIsBare(t *testing.T) {
+	_, sent := call(t, "TrainingJob", decode(t, `{"training_job":{"priority":5}}`), http.MethodPatch, `{"training_job":{"id":"j1","priority":5}}`)
+	if len(sent) != 1 || sent["priority"] != 5.0 {
+		t.Errorf("sent %v, want the priority alone", sent)
+	}
+}
+
+func TestSandboxEnvsFromASecret(t *testing.T) {
+	body := map[string]any{"envs": `[{"name":"TOKEN","value":"example"}]`}
+	call(t, "Sandbox", body, http.MethodGet, `{}`)
+	envs, _ := body["envs"].([]any)
+	if len(envs) != 1 || envs[0].(map[string]any)["name"] != "TOKEN" {
+		t.Errorf("envs = %v, want the list the Secret holds", body["envs"])
+	}
+	err := sandboxEnvs(t.Context(), nil, nil, nil, map[string]any{"envs": "hunter2"})
+	if err == nil || strings.Contains(err.Error(), "hunter2") {
+		t.Errorf("a Secret that is no list: error %v, want one without its value", err)
+	}
+}
+
+// What Baseten masks in a read is no drift.
+func TestMaskedValuesAreWriteOnly(t *testing.T) {
+	for kind, field := range map[string]string{"Sandbox": "envs", "SandboxPreview": "request_headers", "SandboxImage": "docker_config"} {
+		if !kindOf(t, kind).IsWriteOnly(field) {
+			t.Errorf("%s: %s is compared with a masked value", kind, field)
+		}
+	}
+}
+
+func TestDeploymentIsMadeWithItsName(t *testing.T) {
+	for spec, want := range map[string]any{
+		`{"name":"canary","source":{"deployment":{}}}`:                          "canary",
+		`{"name":"canary","source":{"deployment":{"deployment_name":"first"}}}`: "first",
+		`{"source":{"deployment":{}}}`:                                          nil,
+	} {
+		body := decode(t, spec)
+		call(t, "ModelDeployment", body, http.MethodGet, `{}`)
+		if got := body["source"].(map[string]any)["deployment"].(map[string]any)["deployment_name"]; got != want {
+			t.Errorf("%s: made as %v, want %v", spec, got, want)
+		}
 	}
 }
 

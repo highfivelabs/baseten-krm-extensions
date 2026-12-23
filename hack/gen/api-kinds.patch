@@ -1,16 +1,16 @@
 --- a/krmgen.py
 +++ b/krmgen.py
-@@ -233,6 +233,10 @@
-             if "schema" in r:
+@@ -234,6 +234,10 @@
                  return self.flatten(r["schema"])
          return None
-+
+ 
 +    # Read {anyOf: [X, {type: null}]} as a nullable X: set for the API-only
 +    # kinds, so that the CRDs of the others stay as they are.
 +    null_variants = False
- 
++
      def flatten(self, s, seen=()):
          """Resolve refs; merge allOf, and a oneOf/anyOf with no properties of
+         its own, at the top level only."""
 @@ -279,6 +283,18 @@
              out.update(type="object", properties=props, required=sorted(set(req)))
              return out
@@ -122,8 +122,13 @@
              if item in create_query:
                  # A create that does more than make the item unless told not
                  # to (Okta activates a new user, and emails it, unless
-@@ -1814,6 +1870,8 @@
-             co = sorted(k for k in bprops if ubp and k not in ubp and k not in wo and k not in fields)
+@@ -1811,9 +1867,12 @@
+             if body_env and body_env in (ub.get("properties") or {}):
+                 ub = sp.flatten(ub["properties"][body_env])
+             ubp = {k for k, v in sp.props(ub).items() if not v.get("readOnly")}
+-            co = sorted(k for k in bprops if ubp and k not in ubp and k not in wo and k not in fields)
++            acted = {f for a in (ov.get("actions") or {}).get(item) or () for f in a["fields"]}  # changed by calls of their own
++            co = sorted(k for k in bprops if ubp and k not in ubp and k not in wo and k not in fields and k not in acted)
              if co:
                  desc["createOnly"] = co
 +        if item in (ov.get("protect") or {}):
@@ -131,7 +136,7 @@
          if item in (ov.get("createOnly") or {}):
              # Fields only the create takes that the spec does not show as such:
              # Okta's custom role permissions and resource set resources, which
-@@ -2005,6 +2063,10 @@
+@@ -2005,6 +2064,10 @@
          for req in (body.get("required") or []):
              if req in bprops and req not in sample:
                  sample[req] = sample_value(sp, req, bprops[req])
@@ -142,7 +147,16 @@
          for f, v in ((r.get("adopt") or {}).get("sample") or {}).items():
              # An adopted object's sample: what it already holds (Okta's
              # default authorization server is named default).
-@@ -2151,6 +2213,12 @@
+@@ -2030,7 +2093,7 @@
+         if not any(isinstance(v, str) and k not in [p["field"] for p in params] for k, v in sample.items()):
+             for k, v in bprops.items():
+                 vv = sp.flatten(v)
+-                if vv.get("type") == "string" and not vv.get("enum") and k not in wo and not k.endswith("_id") and k != "id":
++                if vv.get("type") == "string" and not vv.get("enum") and k not in wo and k not in (omit_create.get(item) or ()) and not k.endswith("_id") and k != "id":
+                     sample[k] = f"example-{k}".replace("_", "-")
+                     break
+         for ref in re.findall(r"\{([^{}]+)\}", " ".join(str(v) for v in (r.get("adopt") or {}).get("match", {}).values())):
+@@ -2151,6 +2214,12 @@
      unused = sorted(set(any_value) - any_value_used)
      if unused:
          sys.exit(f"overrides.anyValue: no generated kind matched {', '.join(unused)}")
@@ -155,7 +169,7 @@
      unused = sorted(set(create_query) - create_query_used)
      if unused:
          sys.exit(f"overrides.createQuery: no generated kind creates {', '.join(unused)}")
-@@ -2990,9 +3058,11 @@
+@@ -2990,9 +3059,11 @@
  
  def crd(group, kind, plural_, item, r, spec_schema, desc):
      tfs = ", ".join(r["tf"])
@@ -168,7 +182,7 @@
          "spec": {"group": group, "scope": "Namespaced",
                   "names": {"kind": kind, "listKind": kind + "List", "plural": plural_, "singular": kind.lower(), "categories": ["hfl", group.split(".")[1]]},
                   "versions": [{"name": "v1alpha1", "served": True, "storage": True, "subresources": {"status": {}},
-@@ -3002,7 +3072,7 @@
+@@ -3002,7 +3073,7 @@
                                     {"name": "Age", "type": "date", "jsonPath": ".metadata.creationTimestamp"}],
                                 "schema": {"openAPIV3Schema": {
                                     "type": "object",
@@ -177,7 +191,7 @@
                                     "properties": {
                                         "apiVersion": {"type": "string"}, "kind": {"type": "string"}, "metadata": {"type": "object"},
                                         "spec": spec_schema,
-@@ -3149,8 +3219,11 @@
+@@ -3149,8 +3220,11 @@
      is_fo = lambda k: f"{k['kind']}.{k['group']}" in fo or f"{k['kind']}." in fo
      nfo = sum(1 for k in kinds if is_fo(k))
      tf_cov = sorted({t for k in kinds for t in k["terraform"]})
@@ -190,7 +204,7 @@
               "Readiness `fake`: proven against the fake API built from these descriptors only; not yet run against the real API."
               + (f" Readiness `live` ({nlive}): passed create, update, drift repair and delete against the real API too (`hack/live/records.json`)."
                  if (nlive := sum(k["readiness"] == "live" for k in kinds)) else "")
-@@ -3166,7 +3239,8 @@
+@@ -3166,7 +3240,8 @@
              api = f"`{k['read']['path']}`" + (f" GraphQL `{k['read']['graphql']['operation']}`" if k["read"].get("graphql") else "")
          if k.get("sql"):
              api = "`SQL: " + " ".join(w for w in (k["sql"].get("create") or sql_set_words(k["sql"])).split()[:4] if re.fullmatch(r"[A-Z][A-Z0-9_]*", w)) + "`"

@@ -1,0 +1,33 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/training_projects",
+      "body": "{\"training_project\":{\"name\":\"example-name\"}}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"training_project\":{\"created_at\":\"2000-01-01T00:00:00Z\",\"id\":270000014,\"latest_job\":{\"created_at\":\"example-created-at\",\"current_status\":\"example-current-status\",\"id\":\"example-id\",\"instance_type\":{\"gpu_count\":1,\"gpu_memory_limit_mib\":1,\"gpu_type\":\"example-gpu-type\",\"id\":\"example-id\",\"memory_limit_mib\":1,\"millicpu_limit\":1,\"name\":\"example-name\"},\"training_project\":{\"id\":\"example-id\",\"name\":\"example-name\"},\"training_project_id\":\"example-training-project-id\",\"updated_at\":\"example-updated-at\"},\"name\":\"example-name\",\"team_name\":\"example-team-name\",\"updated_at\":\"2000-01-01T00:00:00Z\"}}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training_projects/270000014",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"training_project\":{\"created_at\":\"2000-01-01T00:00:00Z\",\"id\":270000014,\"latest_job\":{\"created_at\":\"example-created-at\",\"current_status\":\"example-current-status\",\"id\":\"example-id\",\"instance_type\":{\"gpu_count\":1,\"gpu_memory_limit_mib\":1,\"gpu_type\":\"example-gpu-type\",\"id\":\"example-id\",\"memory_limit_mib\":1,\"millicpu_limit\":1,\"name\":\"example-name\"},\"training_project\":{\"id\":\"example-id\",\"name\":\"example-name\"},\"training_project_id\":\"example-training-project-id\",\"updated_at\":\"example-updated-at\"},\"name\":\"example-name\",\"team_name\":\"example-team-name\",\"updated_at\":\"2000-01-01T00:00:00Z\"}}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/training_projects/270000014",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training_projects/270000014",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}

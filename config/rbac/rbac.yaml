@@ -17,19 +17,25 @@ metadata:
 rules:
 - apiGroups:
   - access.baseten.hfl.dev
+  - drive.baseten.hfl.dev
   - environment.baseten.hfl.dev
   - gateway.baseten.hfl.dev
   - grid.baseten.hfl.dev
+  - library.baseten.hfl.dev
+  - loops.baseten.hfl.dev
   - model.baseten.hfl.dev
   - organization.baseten.hfl.dev
+  - sandbox.baseten.hfl.dev
   - secret.baseten.hfl.dev
   - service.baseten.hfl.dev
   - team.baseten.hfl.dev
+  - training.baseten.hfl.dev
   resources:
   - accessassignments
   - accessidentityproviders
   - accessroles
   - accesstrustrules
+  - drives
   - environmentgroups
   - gatewayendpoints
   - gridconnections
@@ -37,9 +43,17 @@ rules:
   - gridroutes
   - gridteamconfigurations
   - griduserconfigurations
+  - librarylistings
+  - librarylistingversions
+  - loopsuserconfigurations
+  - modeldeployments
   - modelenvironments
   - models
   - organizationconfigurations
+  - sandboxes
+  - sandboximages
+  - sandboxpreviews
+  - sandboxvolumes
   - secrets
   - serviceaccounts
   - teamenvironmentgroups
@@ -47,6 +61,8 @@ rules:
   - teamsecrets
   - teamtrainingcapacities
   - teamusers
+  - trainingjobs
+  - trainingprojects
   verbs:
   - get
   - list
@@ -55,19 +71,25 @@ rules:
   - patch
 - apiGroups:
   - access.baseten.hfl.dev
+  - drive.baseten.hfl.dev
   - environment.baseten.hfl.dev
   - gateway.baseten.hfl.dev
   - grid.baseten.hfl.dev
+  - library.baseten.hfl.dev
+  - loops.baseten.hfl.dev
   - model.baseten.hfl.dev
   - organization.baseten.hfl.dev
+  - sandbox.baseten.hfl.dev
   - secret.baseten.hfl.dev
   - service.baseten.hfl.dev
   - team.baseten.hfl.dev
+  - training.baseten.hfl.dev
   resources:
   - accessassignments/status
   - accessidentityproviders/status
   - accessroles/status
   - accesstrustrules/status
+  - drives/status
   - environmentgroups/status
   - gatewayendpoints/status
   - gridconnections/status
@@ -75,9 +97,17 @@ rules:
   - gridroutes/status
   - gridteamconfigurations/status
   - griduserconfigurations/status
+  - librarylistings/status
+  - librarylistingversions/status
+  - loopsuserconfigurations/status
+  - modeldeployments/status
   - modelenvironments/status
   - models/status
   - organizationconfigurations/status
+  - sandboxes/status
+  - sandboximages/status
+  - sandboxpreviews/status
+  - sandboxvolumes/status
   - secrets/status
   - serviceaccounts/status
   - teamenvironmentgroups/status
@@ -85,25 +115,33 @@ rules:
   - teamsecrets/status
   - teamtrainingcapacities/status
   - teamusers/status
+  - trainingjobs/status
+  - trainingprojects/status
   verbs:
   - get
   - update
   - patch
 - apiGroups:
   - access.baseten.hfl.dev
+  - drive.baseten.hfl.dev
   - environment.baseten.hfl.dev
   - gateway.baseten.hfl.dev
   - grid.baseten.hfl.dev
+  - library.baseten.hfl.dev
+  - loops.baseten.hfl.dev
   - model.baseten.hfl.dev
   - organization.baseten.hfl.dev
+  - sandbox.baseten.hfl.dev
   - secret.baseten.hfl.dev
   - service.baseten.hfl.dev
   - team.baseten.hfl.dev
+  - training.baseten.hfl.dev
   resources:
   - accessassignments/finalizers
   - accessidentityproviders/finalizers
   - accessroles/finalizers
   - accesstrustrules/finalizers
+  - drives/finalizers
   - environmentgroups/finalizers
   - gatewayendpoints/finalizers
   - gridconnections/finalizers
@@ -111,9 +149,17 @@ rules:
   - gridroutes/finalizers
   - gridteamconfigurations/finalizers
   - griduserconfigurations/finalizers
+  - librarylistings/finalizers
+  - librarylistingversions/finalizers
+  - loopsuserconfigurations/finalizers
+  - modeldeployments/finalizers
   - modelenvironments/finalizers
   - models/finalizers
   - organizationconfigurations/finalizers
+  - sandboxes/finalizers
+  - sandboximages/finalizers
+  - sandboxpreviews/finalizers
+  - sandboxvolumes/finalizers
   - secrets/finalizers
   - serviceaccounts/finalizers
   - teamenvironmentgroups/finalizers
@@ -121,6 +167,8 @@ rules:
   - teamsecrets/finalizers
   - teamtrainingcapacities/finalizers
   - teamusers/finalizers
+  - trainingjobs/finalizers
+  - trainingprojects/finalizers
   verbs:
   - update
 - apiGroups:

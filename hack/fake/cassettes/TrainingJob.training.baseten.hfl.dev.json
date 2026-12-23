@@ -1,0 +1,33 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/training_projects/example-training-project-id/jobs",
+      "body": "{\"training_job\":{\"image\":{\"base_image\":\"example-base-image\"},\"name\":\"example-name\"}}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"training_job\":{\"availability_model\":\"standard\",\"checkpoint_sync_status\":\"SYNCING\",\"created_at\":\"2000-01-01T00:00:00Z\",\"current_status\":\"TRAINING_JOB_PENDING\",\"error_message\":\"example-error-message\",\"id\":270000013,\"instance_type\":{\"gpu_count\":1,\"gpu_memory_limit_mib\":1,\"gpu_type\":\"example-gpu-type\",\"id\":\"example-id\",\"memory_limit_mib\":1,\"millicpu_limit\":1,\"name\":\"example-name\"},\"name\":\"example-name\",\"node_count\":1,\"training_project\":{\"id\":\"example-id\",\"name\":\"example-name\"},\"training_project_id\":\"example-training-project-id\",\"updated_at\":\"2000-01-01T00:00:00Z\",\"user\":{}}}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training_projects/example-training-project-id/jobs/270000013",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"training_job\":{\"availability_model\":\"standard\",\"checkpoint_sync_status\":\"SYNCING\",\"created_at\":\"2000-01-01T00:00:00Z\",\"current_status\":\"TRAINING_JOB_PENDING\",\"error_message\":\"example-error-message\",\"id\":270000013,\"instance_type\":{\"gpu_count\":1,\"gpu_memory_limit_mib\":1,\"gpu_type\":\"example-gpu-type\",\"id\":\"example-id\",\"memory_limit_mib\":1,\"millicpu_limit\":1,\"name\":\"example-name\"},\"name\":\"example-name\",\"node_count\":1,\"training_project\":{\"id\":\"example-id\",\"name\":\"example-name\"},\"training_project_id\":\"example-training-project-id\",\"updated_at\":\"2000-01-01T00:00:00Z\",\"user\":{}}}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/training_projects/example-training-project-id/jobs/270000013",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training_projects/example-training-project-id/jobs/270000013",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}

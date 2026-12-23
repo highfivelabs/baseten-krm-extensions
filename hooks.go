@@ -5,12 +5,16 @@ package extensions
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"net/http"
 	"net/url"
 	"slices"
+
+	"k8s.io/apimachinery/pkg/api/resource"
 
 	"github.com/highfivelabs/krm-rest-runtime/descriptor"
 	"github.com/highfivelabs/krm-rest-runtime/reconciler"
@@ -27,9 +31,13 @@ var Hooks = map[string][]reconciler.Hook{
 	"GridRoute":             {routeClassifier},
 	"GridTeamConfiguration": {gridTeamConfiguration},
 	"GridUserConfiguration": {gridUserConfiguration},
+	"ModelDeployment":       {deploymentName},
+	"Sandbox":               {sandboxEnvs},
+	"SandboxVolume":         {volumeSize},
 	"TeamEnvironmentGroup":  {environmentManagers},
 	"TeamTrainingCapacity":  {trainingCapacity},
 	"TeamUser":              {teamRole},
+	"TrainingJob":           {trainingJobPriority},
 }
 
 // roleLists: an update of a role adds to its lists, and takes what to
@@ -280,6 +288,73 @@ func teamRole(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[str
 		return nil
 	}}.with(api)
 	return nil
+}
+
+// deploymentName makes a deployment with the name the spec gives it: the
+// create takes the name inside its source, and only a rename takes it bare.
+func deploymentName(_ context.Context, _ *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	source, _ := body["source"].(map[string]any)
+	deployment, _ := source["deployment"].(map[string]any)
+	if name, set := body["name"]; set && deployment != nil && deployment["deployment_name"] == nil {
+		deployment["deployment_name"] = name
+	}
+	return nil
+}
+
+// sandboxEnvs reads the variables a Secret holds (secretRefs.envs): its key
+// is text, and Baseten takes a list.
+func sandboxEnvs(_ context.Context, _ *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	text, ok := body["envs"].(string)
+	if !ok {
+		return nil
+	}
+	var envs []any
+	if json.Unmarshal([]byte(text), &envs) != nil {
+		// Without the parser's error, which can quote the value.
+		return errors.New("secretRefs.envs: the Secret's key must hold a JSON list of variables")
+	}
+	body["envs"] = envs
+	return nil
+}
+
+// trainingJobPriority: the create takes the job inside training_job, and the
+// update takes its fields bare.
+func trainingJobPriority(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, _ map[string]any) error {
+	exchange{update: func(body, _ map[string]any) error {
+		job, wrapped := body["training_job"].(map[string]any)
+		if wrapped {
+			delete(body, "training_job")
+			maps.Copy(body, job)
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// volumeSize writes the size read as the spec writes it where both are the
+// same size: "1Gi", "1024Mi" and 1024.
+func volumeSize(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	want, ok := mebibytes(body["size"])
+	if !ok {
+		return nil // Baseten says what is wrong with it.
+	}
+	exchange{answer: func(volume map[string]any) error {
+		if have, ok := mebibytes(volume["size"]); ok && have.Cmp(want) == 0 {
+			volume["size"] = body["size"]
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// mebibytes is a size as bytes: text with its unit, or a number of Mi.
+func mebibytes(size any) (resource.Quantity, bool) {
+	text, isText := size.(string)
+	if !isText {
+		text = reconciler.IDString(size) + "Mi"
+	}
+	q, err := resource.ParseQuantity(text)
+	return q, err == nil
 }
 
 // list is v as a list, or an empty one.
