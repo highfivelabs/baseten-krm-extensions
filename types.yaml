@@ -316,6 +316,48 @@ kinds:
     team_name: example-team-name
     updated_at: '2000-01-01T00:00:00Z'
   readiness: fake
+- kind: Drive
+  group: drive.baseten.hfl.dev
+  version: v1alpha1
+  plural: drives
+  shape: crud
+  create:
+    method: POST
+    path: /v1/drives/instances
+  read:
+    method: GET
+    path: /v1/drives/instances/{drive_name}
+  update:
+    method: PATCH
+    path: /v1/drives/instances/{drive_name}
+  delete:
+    method: DELETE
+    path: /v1/drives/instances/{drive_name}
+  id:
+    param: drive_name
+    from: name
+  createOnly:
+  - name
+  - region
+  protect: Deleting the drive deletes its data for good.
+  settle:
+    field: status
+    ready:
+    - DEPLOYED
+    failed:
+    - FAILED
+  terraform: []
+  sample:
+    name: shared-data
+    labels:
+      team: search
+  serverFields:
+    created_at: '2026-10-12T12:00:00Z'
+    created_by: sandbox-automation
+    status: DEPLOYED
+    updated_at: '2026-10-12T12:00:00Z'
+    updated_by: sandbox-automation
+  readiness: fake
 - kind: EnvironmentGroup
   group: environment.baseten.hfl.dev
   version: v1alpha1
@@ -540,6 +582,194 @@ kinds:
     team_name: example-team-name
     user_id: example-user-id
   readiness: fake
+- kind: LibraryListing
+  group: library.baseten.hfl.dev
+  version: v1alpha1
+  plural: librarylistings
+  shape: crud
+  create:
+    method: POST
+    path: /v1/library_listings
+    request:
+      display_name: "{display_name}"
+      user_defined_id: "{user_defined_id}"
+      is_public: "{is_public}"
+      is_listed: "{is_listed}"
+      closed_source: "{closed_source}"
+  read:
+    method: GET
+    path: /v1/library_listings/{user_defined_listing_id}
+  update:
+    method: PATCH
+    path: /v1/library_listings/{user_defined_listing_id}
+  delete:
+    method: DELETE
+    path: /v1/library_listings/{user_defined_listing_id}
+  id:
+    param: user_defined_listing_id
+    from: user_defined_id
+  createOnly:
+  - closed_source
+  - user_defined_id
+  terraform: []
+  sample:
+    display_name: example-display-name
+    user_defined_id: example-user-defined-id
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    modified_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: LibraryListingVersion
+  group: library.baseten.hfl.dev
+  version: v1alpha1
+  plural: librarylistingversions
+  shape: crud
+  create:
+    method: POST
+    path: /v1/library_listings/{user_defined_listing_id}/versions
+    request:
+      oracle_version_id: "{oracle_version_id}"
+      allow_truss_download: "{allow_truss_download}"
+      version_tag: "{version_tag}"
+      replace_model: "{replace_model}"
+  read:
+    method: GET
+    path: /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}
+  update:
+    method: PATCH
+    path: /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}
+  delete:
+    method: DELETE
+    path: /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}
+  params:
+  - name: user_defined_listing_id
+    field: userDefinedListingID
+  id:
+    param: version_tag
+    from: version_tag
+  writeOnly:
+  - replace_model
+  createOnly:
+  - oracle_version_id
+  - replace_model
+  - version_tag
+  terraform: []
+  sample:
+    userDefinedListingID: example-user-defined-listing-id
+    oracle_version_id: example-oracle-version-id
+    version_tag: example-version-tag
+  serverFields:
+    benchmark:
+      run_id: example-run-id
+      measured_at: example-measured-at
+    created_at: '2000-01-01T00:00:00Z'
+    modified_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: LoopsUserConfiguration
+  group: loops.baseten.hfl.dev
+  version: v1alpha1
+  plural: loopsuserconfigurations
+  shape: settings
+  read:
+    method: GET
+    path: /v1/loops/user_config
+  update:
+    method: PATCH
+    path: /v1/loops/user_config
+  envelope: user_config
+  terraform: []
+  sample:
+    trainer_accelerator_priority:
+    - H100
+  readiness: fake
+- kind: ModelDeployment
+  group: model.baseten.hfl.dev
+  version: v1alpha1
+  plural: modeldeployments
+  shape: crud
+  create:
+    method: POST
+    path: /v1/models/{model_id}/deployments
+    request:
+      source: "{source}"
+  read:
+    method: GET
+    path: /v1/models/{model_id}/deployments/{deployment_id}
+  update:
+    method: PATCH
+    path: /v1/models/{model_id}/deployments/{deployment_id}
+  delete:
+    method: DELETE
+    path: /v1/models/{model_id}/deployments/{deployment_id}
+  actions:
+  - fields:
+    - autoscaling_settings
+    calls:
+    - method: PATCH
+      path: /v1/models/{model_id}/deployments/{deployment_id}/autoscaling_settings
+      request:
+        min_replica: "{autoscaling_settings.min_replica}"
+        max_replica: "{autoscaling_settings.max_replica}"
+        autoscaling_window: "{autoscaling_settings.autoscaling_window}"
+        scale_down_delay: "{autoscaling_settings.scale_down_delay}"
+        concurrency_target: "{autoscaling_settings.concurrency_target}"
+        target_utilization_percentage: "{autoscaling_settings.target_utilization_percentage}"
+        target_in_flight_tokens: "{autoscaling_settings.target_in_flight_tokens}"
+        max_scale_down_rate: "{autoscaling_settings.max_scale_down_rate}"
+  - fields:
+    - request_backpressure_settings
+    calls:
+    - method: PATCH
+      path: /v1/models/{model_id}/deployments/{deployment_id}/request_backpressure_settings
+      request:
+        policy: "{request_backpressure_settings.policy}"
+  params:
+  - name: model_id
+    field: modelID
+  id:
+    param: deployment_id
+    from: deployment/id
+  writeOnly:
+  - source
+  createOnly:
+  - source
+  settle:
+    field: status
+    ready:
+    - ACTIVE
+    - DEACTIVATING
+    - INACTIVE
+    - UPDATING
+    - SCALED_TO_ZERO
+    - WAKING_UP
+    failed:
+    - BUILD_FAILED
+    - BUILD_STOPPED
+    - DEPLOY_FAILED
+    - FAILED
+  terraform: []
+  sample:
+    modelID: example-model-id
+    source:
+      kind: model_archive
+      deployment:
+        config: {}
+  serverFields:
+    active_replica_count: 1
+    created_at: '2000-01-01T00:00:00Z'
+    environment: example-environment
+    failure_reason: example-failure-reason
+    id: example-id
+    instance_type_name: example-instance-type-name
+    is_development: true
+    is_production: true
+    labels: {}
+    model_id: example-model-id
+    region:
+      slug: example-slug
+      display_name: example-display-name
+    status: BUILDING
+  readiness: fake
 - kind: OrganizationConfiguration
   group: organization.baseten.hfl.dev
   version: v1alpha1
@@ -561,6 +791,206 @@ kinds:
     created_at: '2000-01-01T00:00:00Z'
     name: example-name
     org_id: example-org-id
+  readiness: fake
+- kind: Sandbox
+  group: sandbox.baseten.hfl.dev
+  version: v1alpha1
+  plural: sandboxes
+  shape: crud
+  create:
+    method: POST
+    path: /v1/sandboxes/instances
+  read:
+    method: GET
+    path: /v1/sandboxes/instances/{sandbox_name}
+    absent:
+      status: TERMINATED
+  update:
+    method: PATCH
+    path: /v1/sandboxes/instances/{sandbox_name}
+  delete:
+    method: DELETE
+    path: /v1/sandboxes/instances/{sandbox_name}
+  id:
+    param: sandbox_name
+    from: name
+  writeOnly:
+  - envs
+  createOnly:
+  - cpu
+  - filesystem
+  - image
+  - memory
+  - name
+  - ports
+  - region
+  - volumes
+  settle:
+    field: status
+    ready:
+    - DEPLOYED
+    - DEACTIVATING
+    - DEACTIVATED
+    - ARCHIVING
+    - ARCHIVED
+    - UNARCHIVING
+    failed:
+    - FAILED
+  terraform: []
+  sample:
+    name: build-agent
+    memory: 4096
+    labels:
+      team: search
+  serverFields:
+    created_at: '2026-09-16T21:26:58.545765901Z'
+    created_by: sandbox-automation
+    expires_in: 86400
+    last_used_at: '2026-09-16T21:31:13Z'
+    status: DEPLOYED
+    updated_at: '2026-09-16T21:31:13Z'
+    updated_by: sandbox-automation
+    url: https://sbx-baseten-api-review-0916-esb1qo.us-pdx-1.b10.run
+  readiness: fake
+- kind: SandboxImage
+  group: sandbox.baseten.hfl.dev
+  version: v1alpha1
+  plural: sandboximages
+  shape: crud
+  create:
+    method: POST
+    path: /v1/sandboxes/images
+  read:
+    method: GET
+    path: /v1/sandboxes/images/{image_name}
+  update:
+    method: POST
+    path: /v1/sandboxes/images
+    carry:
+    - name
+  delete:
+    method: DELETE
+    path: /v1/sandboxes/images/{image_name}
+  id:
+    param: image_name
+    from: name
+  writeOnly:
+  - docker_config
+  - image
+  - memory
+  - volume
+  createOnly:
+  - name
+  settle:
+    field: status
+    ready:
+    - BUILT
+    failed:
+    - FAILED
+  terraform: []
+  sample:
+    name: base-image
+    image: example-image
+  serverFields:
+    created_at: '2026-09-15T21:20:00Z'
+    last_deployed_at: '2026-09-16T21:26:58.545765901Z'
+    size: 260046848
+    status: BUILT
+    tag_count: 2
+    updated_at: '2026-09-16T21:25:00Z'
+  readiness: fake
+- kind: SandboxPreview
+  group: sandbox.baseten.hfl.dev
+  version: v1alpha1
+  plural: sandboxpreviews
+  shape: crud
+  create:
+    method: POST
+    path: /v1/sandboxes/instances/{sandbox_name}/previews
+  read:
+    method: GET
+    path: /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}
+    absent:
+      status: TERMINATED
+  update:
+    method: PATCH
+    path: /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}
+  delete:
+    method: DELETE
+    path: /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}
+  params:
+  - name: sandbox_name
+    field: sandboxName
+  id:
+    param: preview_name
+    from: name
+  createOnly:
+  - name
+  - port
+  settle:
+    field: status
+    ready:
+    - DEPLOYED
+    failed:
+    - FAILED
+  terraform: []
+  sample:
+    sandboxName: example-sandbox-name
+    port: 8080
+    name: web
+    public: false
+  serverFields:
+    created_at: '2026-10-12T12:00:00Z'
+    created_by: sandbox-automation
+    region: us-pdx-1
+    status: DEPLOYED
+    updated_at: '2026-10-12T12:00:00Z'
+    updated_by: sandbox-automation
+    url: https://a1b2c3d4e5f6g7h8.us-pdx-1.preview.b10.co
+  readiness: fake
+- kind: SandboxVolume
+  group: sandbox.baseten.hfl.dev
+  version: v1alpha1
+  plural: sandboxvolumes
+  shape: crud
+  create:
+    method: POST
+    path: /v1/sandboxes/volumes
+  read:
+    method: GET
+    path: /v1/sandboxes/volumes/{volume_name}
+  update:
+    method: PATCH
+    path: /v1/sandboxes/volumes/{volume_name}
+  delete:
+    method: DELETE
+    path: /v1/sandboxes/volumes/{volume_name}
+  id:
+    param: volume_name
+    from: name
+  createOnly:
+  - name
+  - region
+  protect: Deleting the volume deletes its data for good.
+  settle:
+    field: status
+    ready:
+    - DEPLOYED
+    failed:
+    - FAILED
+  terraform: []
+  sample:
+    size: 10Gi
+    name: datasets
+    labels:
+      team: search
+  serverFields:
+    attached_to: baseten-api-review-0916
+    created_at: '2026-10-12T12:00:00Z'
+    created_by: sandbox-automation
+    status: DEPLOYED
+    updated_at: '2026-10-12T12:00:00Z'
+    updated_by: sandbox-automation
   readiness: fake
 - kind: ServiceAccount
   group: service.baseten.hfl.dev
@@ -714,4 +1144,128 @@ kinds:
     team_name: example-team-name
     user_email: example-user-email
     user_name: example-user-name
+  readiness: fake
+- kind: TrainingJob
+  group: training.baseten.hfl.dev
+  version: v1alpha1
+  plural: trainingjobs
+  shape: crud
+  create:
+    method: POST
+    path: /v1/training_projects/{training_project_id}/jobs
+  read:
+    method: GET
+    path: /v1/training_projects/{training_project_id}/jobs/{training_job_id}
+  update:
+    method: PATCH
+    path: /v1/training_projects/{training_project_id}/jobs/{training_job_id}
+  delete:
+    method: DELETE
+    path: /v1/training_projects/{training_project_id}/jobs/{training_job_id}
+  params:
+  - name: training_project_id
+    field: trainingProjectID
+  id:
+    param: training_job_id
+    from: id
+  writeOnly:
+  - compute
+  - enable_baseten_workdir
+  - image
+  - interactive_session
+  - runtime
+  - truss_user_env
+  - weights
+  createOnly:
+  - bdn
+  - compute
+  - enable_baseten_workdir
+  - image
+  - interactive_session
+  - name
+  - runtime
+  - truss_user_env
+  - weights
+  protect: Deleting the job stops it if it still runs, and its record goes for good.
+  envelope: training_job
+  bodyEnvelope: training_job
+  terraform: []
+  sample:
+    trainingProjectID: example-training-project-id
+    image:
+      base_image: example-base-image
+    name: example-name
+  serverFields:
+    availability_model: standard
+    checkpoint_sync_status: SYNCING
+    created_at: '2000-01-01T00:00:00Z'
+    current_status: example-current-status
+    error_message: example-error-message
+    instance_type:
+      id: example-id
+      name: example-name
+      memory_limit_mib: 1
+      millicpu_limit: 1
+      gpu_count: 1
+      gpu_type: example-gpu-type
+      gpu_memory_limit_mib: 1
+    node_count: 1
+    training_project:
+      id: example-id
+      name: example-name
+    training_project_id: example-training-project-id
+    updated_at: '2000-01-01T00:00:00Z'
+    user: {}
+  readiness: fake
+- kind: TrainingProject
+  group: training.baseten.hfl.dev
+  version: v1alpha1
+  plural: trainingprojects
+  shape: crud
+  create:
+    method: POST
+    path: /v1/training_projects
+  read:
+    method: GET
+    path: /v1/training_projects/{training_project_id}
+  update:
+    method: POST
+    path: /v1/training_projects
+    carry:
+    - name
+  delete:
+    method: DELETE
+    path: /v1/training_projects/{training_project_id}
+  id:
+    param: training_project_id
+    from: id
+  protect: Deleting the project also deletes its training jobs.
+  createOnly:
+  - name
+  envelope: training_project
+  bodyEnvelope: training_project
+  terraform: []
+  sample:
+    name: example-name
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    latest_job:
+      id: example-id
+      created_at: example-created-at
+      current_status: example-current-status
+      instance_type:
+        id: example-id
+        name: example-name
+        memory_limit_mib: 1
+        millicpu_limit: 1
+        gpu_count: 1
+        gpu_type: example-gpu-type
+        gpu_memory_limit_mib: 1
+      updated_at: example-updated-at
+      training_project_id: example-training-project-id
+      training_project:
+        id: example-id
+        name: example-name
+    team_name: example-team-name
+    updated_at: '2000-01-01T00:00:00Z'
   readiness: fake

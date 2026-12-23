@@ -7,6 +7,7 @@ resources:
 - access.baseten.hfl.dev_accessroles.yaml
 - access.baseten.hfl.dev_accesstrustrules.yaml
 - core.baseten.hfl.dev_connections.yaml
+- drive.baseten.hfl.dev_drives.yaml
 - environment.baseten.hfl.dev_environmentgroups.yaml
 - gateway.baseten.hfl.dev_gatewayendpoints.yaml
 - grid.baseten.hfl.dev_gridconnections.yaml
@@ -14,9 +15,17 @@ resources:
 - grid.baseten.hfl.dev_gridroutes.yaml
 - grid.baseten.hfl.dev_gridteamconfigurations.yaml
 - grid.baseten.hfl.dev_griduserconfigurations.yaml
+- library.baseten.hfl.dev_librarylistings.yaml
+- library.baseten.hfl.dev_librarylistingversions.yaml
+- loops.baseten.hfl.dev_loopsuserconfigurations.yaml
+- model.baseten.hfl.dev_modeldeployments.yaml
 - model.baseten.hfl.dev_modelenvironments.yaml
 - model.baseten.hfl.dev_models.yaml
 - organization.baseten.hfl.dev_organizationconfigurations.yaml
+- sandbox.baseten.hfl.dev_sandboxes.yaml
+- sandbox.baseten.hfl.dev_sandboximages.yaml
+- sandbox.baseten.hfl.dev_sandboxpreviews.yaml
+- sandbox.baseten.hfl.dev_sandboxvolumes.yaml
 - secret.baseten.hfl.dev_secrets.yaml
 - service.baseten.hfl.dev_serviceaccounts.yaml
 - team.baseten.hfl.dev_teamenvironmentgroups.yaml
@@ -24,3 +33,5 @@ resources:
 - team.baseten.hfl.dev_teamsecrets.yaml
 - team.baseten.hfl.dev_teamtrainingcapacities.yaml
 - team.baseten.hfl.dev_teamusers.yaml
+- training.baseten.hfl.dev_trainingjobs.yaml
+- training.baseten.hfl.dev_trainingprojects.yaml

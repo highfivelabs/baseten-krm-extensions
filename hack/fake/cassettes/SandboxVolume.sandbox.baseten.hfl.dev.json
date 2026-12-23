@@ -1,0 +1,85 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/sandboxes/volumes",
+      "body": "{\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"10Gi\"}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"10Gi\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"10Gi\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"10Gi\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "body": "{\"labels\":{\"team\":\"search\"},\"size\":\"changed-size\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"changed-size\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"changed-size\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "body": "{\"size\":\"hfl-live-drift\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"hfl-live-drift\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"hfl-live-drift\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "body": "{\"labels\":{\"team\":\"search\"},\"size\":\"changed-size\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"changed-size\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"attached_to\":\"baseten-api-review-0916\",\"created_at\":\"2026-10-12T12:00:00Z\",\"created_by\":\"sandbox-automation\",\"labels\":{\"team\":\"search\"},\"name\":\"datasets\",\"size\":\"changed-size\",\"status\":\"DEPLOYED\",\"updated_at\":\"2026-10-12T12:00:00Z\",\"updated_by\":\"sandbox-automation\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sandboxes/volumes/datasets",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}

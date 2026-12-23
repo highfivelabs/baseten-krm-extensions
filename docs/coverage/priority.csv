@@ -1,0 +1,2 @@
+resource,tier,category,rationale
+/v1/loops/runs/{run_id},3,runtime-object,"A run belongs to one session of the Loops client, which makes the run, drives it step by step and leaves it to scale down when idle. A session can be made but never deleted, so a declared run would leave one behind each time."

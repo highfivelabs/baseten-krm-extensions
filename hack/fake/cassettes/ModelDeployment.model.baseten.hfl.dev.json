@@ -1,0 +1,33 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/models/example-model-id/deployments",
+      "body": "{\"source\":{\"deployment\":{\"config\":{}},\"kind\":\"model_archive\"}}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"active_replica_count\":1,\"created_at\":\"2000-01-01T00:00:00Z\",\"deployment\":{\"id\":270000010},\"environment\":\"example-environment\",\"failure_reason\":\"example-failure-reason\",\"id\":\"example-id\",\"instance_type_name\":\"example-instance-type-name\",\"is_development\":true,\"is_production\":true,\"labels\":{},\"model_id\":\"example-model-id\",\"region\":{\"display_name\":\"example-display-name\",\"slug\":\"example-slug\"},\"status\":\"ACTIVE\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models/example-model-id/deployments/270000010",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"active_replica_count\":1,\"created_at\":\"2000-01-01T00:00:00Z\",\"deployment\":{\"id\":270000010},\"environment\":\"example-environment\",\"failure_reason\":\"example-failure-reason\",\"id\":\"example-id\",\"instance_type_name\":\"example-instance-type-name\",\"is_development\":true,\"is_production\":true,\"labels\":{},\"model_id\":\"example-model-id\",\"region\":{\"display_name\":\"example-display-name\",\"slug\":\"example-slug\"},\"status\":\"ACTIVE\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/models/example-model-id/deployments/270000010",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models/example-model-id/deployments/270000010",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}

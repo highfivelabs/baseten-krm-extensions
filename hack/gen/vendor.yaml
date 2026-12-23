@@ -42,6 +42,17 @@ overrides:
     /v1/teams/{team_id}/environment_groups/{env_name}: TeamEnvironmentGroup
     /v1/teams/{team_id}/users/{user_id}: TeamUser
     /v1/training/capacity: TeamTrainingCapacity
+    /v1/drives/instances/{drive_name}: Drive
+    /v1/library_listings/{user_defined_listing_id}: LibraryListing
+    /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}: LibraryListingVersion
+    /v1/loops/user_config: LoopsUserConfiguration
+    /v1/models/{model_id}/deployments/{deployment_id}: ModelDeployment
+    /v1/sandboxes/images/{image_name}: SandboxImage
+    /v1/sandboxes/instances/{sandbox_name}: Sandbox
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: SandboxPreview
+    /v1/sandboxes/volumes/{volume_name}: SandboxVolume
+    /v1/training_projects/{training_project_id}: TrainingProject
+    /v1/training_projects/{training_project_id}/jobs/{training_job_id}: TrainingJob
   # Samples where the spec requires no field, or the default one is refused.
   apiSamples:
     /v1/access/identity_providers/{identity_provider_id}: {name: github, predefined: {kind: GITHUB_ACTIONS}}
@@ -54,10 +65,23 @@ overrides:
     /v1/grid/team_settings: {team_id: example-team-id, spend_limit: {per_member_monthly_limit_usd: "200"}}
     /v1/grid/team_settings/users/{user_id}: {team_id: example-team-id, spend_limit: {user_monthly_limit_usd: "200"}}
     /v1/organizations/me: {allow_personal_api_keys: false}
+    /v1/drives/instances/{drive_name}: {name: shared-data, labels: {team: search}}
+    /v1/loops/user_config: {trainer_accelerator_priority: [H100]}
+    /v1/models/{model_id}/deployments/{deployment_id}: {source: {kind: model_archive, deployment: {config: {}}}}
+    /v1/sandboxes/instances/{sandbox_name}: {name: build-agent, memory: 4096, labels: {team: search}}
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: {name: web, port: 8080, public: false}
+    /v1/sandboxes/volumes/{volume_name}: {name: datasets, size: 10Gi, labels: {team: search}}
   # Answered once, by the create, and kept nowhere: make a machine user's
   # keys outside Kubernetes.
   dropFields:
     /v1/grid/machine_users/{machine_user_id}: [api_key]
+    # Would take over a sandbox or preview that is there already.
+    /v1/sandboxes/instances/{sandbox_name}: [create_if_not_exists]
+    # A lifetime counted from each write: expires_at names the time itself.
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: [create_if_not_exists, ttl]
+    # Read only by a create that makes the listing too, which is a
+    # LibraryListing's to do.
+    /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}: [display_name, is_public, closed_source, is_listed]
     # Holds for the current month only: kept in a spec, it would come back
     # every month.
     /v1/grid/team_settings/users/{user_id}: [spend_limit.month_override_usd]
@@ -65,11 +89,24 @@ overrides:
   # be deleted.
   extraFields:
     /v1/service_accounts/{service_account_id}: {disabled: {type: boolean}}
+    /v1/library_listings/{user_defined_listing_id}:
+      trending: {type: boolean}
+      metadata: {$ref: '#/components/schemas/LibraryListingMetadataV1'}
+    /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}: {is_live: {type: boolean}}
+    /v1/models/{model_id}/deployments/{deployment_id}:
+      name: {type: string}
+      autoscaling_settings: {$ref: '#/components/schemas/UpdateAutoscalingSettingsV1'}
+      request_backpressure_settings: {$ref: '#/components/schemas/UpdateRequestBackpressureSettingsV1'}
+    # Without one the create waits for an archive to be uploaded.
+    /v1/sandboxes/images/{image_name}: {image: {type: string, required: true}}
     # The API guesses the team only for a caller in one.
     /v1/grid/team_settings: {team_id: {type: string, required: true}}
     /v1/grid/team_settings/users/{user_id}: {team_id: {type: string, required: true}}
   omitOnCreate:
     /v1/service_accounts/{service_account_id}: [disabled]
+    /v1/library_listings/{user_defined_listing_id}: [trending, metadata]
+    /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}: [is_live]
+    /v1/models/{model_id}/deployments/{deployment_id}: [name, autoscaling_settings, request_backpressure_settings]
   # The team a settings read is for: spec.team_id, sent in the update's body.
   readQuery:
     /v1/grid/team_settings: {team_id: "{team_id}"}
@@ -83,8 +120,54 @@ overrides:
   # given on the team: that user is read with no direct role.
   absent:
     /v1/teams/{team_id}/users/{user_id}: {direct_team_role: null}
+    # Kept a while after it is deleted, for its logs.
+    /v1/sandboxes/instances/{sandbox_name}: {status: TERMINATED}
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: {status: TERMINATED}
+  # Made after the call answers.
+  settle:
+    /v1/drives/instances/{drive_name}: {field: status, ready: [DEPLOYED], failed: [FAILED]}
+    /v1/sandboxes/images/{image_name}: {field: status, ready: [BUILT], failed: [FAILED]}
+    /v1/sandboxes/instances/{sandbox_name}: {field: status, ready: [DEPLOYED, DEACTIVATING, DEACTIVATED, ARCHIVING, ARCHIVED, UNARCHIVING], failed: [FAILED]}
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: {field: status, ready: [DEPLOYED], failed: [FAILED]}
+    /v1/sandboxes/volumes/{volume_name}: {field: status, ready: [DEPLOYED], failed: [FAILED]}
+    /v1/models/{model_id}/deployments/{deployment_id}:
+      field: status
+      ready: [ACTIVE, DEACTIVATING, INACTIVE, UPDATING, SCALED_TO_ZERO, WAKING_UP]
+      failed: [BUILD_FAILED, BUILD_STOPPED, DEPLOY_FAILED, FAILED]
+  # Settings of a deployment with calls of their own.
+  actions:
+    /v1/models/{model_id}/deployments/{deployment_id}:
+    - fields: [autoscaling_settings]
+      calls:
+      - method: PATCH
+        path: /v1/models/{model_id}/deployments/{deployment_id}/autoscaling_settings
+        request:
+          min_replica: "{autoscaling_settings.min_replica}"
+          max_replica: "{autoscaling_settings.max_replica}"
+          autoscaling_window: "{autoscaling_settings.autoscaling_window}"
+          scale_down_delay: "{autoscaling_settings.scale_down_delay}"
+          concurrency_target: "{autoscaling_settings.concurrency_target}"
+          target_utilization_percentage: "{autoscaling_settings.target_utilization_percentage}"
+          target_in_flight_tokens: "{autoscaling_settings.target_in_flight_tokens}"
+          max_scale_down_rate: "{autoscaling_settings.max_scale_down_rate}"
+    - fields: [request_backpressure_settings]
+      calls:
+      - method: PATCH
+        path: /v1/models/{model_id}/deployments/{deployment_id}/request_backpressure_settings
+        request: {policy: "{request_backpressure_settings.policy}"}
+  envelope:
+    /v1/loops/user_config: {response: user_config, request: ""}
+    /v1/training_projects/{training_project_id}: {response: training_project, request: training_project}
+    /v1/training_projects/{training_project_id}/jobs/{training_job_id}: {response: training_job, request: training_job}
+  # A secret variable's value is masked in every read.
+  writeOnly:
+    /v1/sandboxes/instances/{sandbox_name}: [envs]
   protect:
     /v1/teams/{team_id}: Deleting the team also deletes its models, chains, training projects, secrets and service accounts, for good.
+    /v1/drives/instances/{drive_name}: Deleting the drive deletes its data for good.
+    /v1/sandboxes/volumes/{volume_name}: Deleting the volume deletes its data for good.
+    /v1/training_projects/{training_project_id}: Deleting the project also deletes its training jobs.
+    /v1/training_projects/{training_project_id}/jobs/{training_job_id}: Deleting the job stops it if it still runs, and its record goes for good.
   compare:
     # Sets: the API keeps no order.
     /v1/access/roles/{role_id}: {permissions: unordered, include_role_ids: unordered}
@@ -109,12 +192,23 @@ overrides:
   # another, opaque identifier.
   idFrom:
     /v1/models/{model_id}: model/id
+    /v1/models/{model_id}/deployments/{deployment_id}: deployment/id
+    /v1/drives/instances/{drive_name}: name
+    /v1/library_listings/{user_defined_listing_id}: user_defined_id
+    /v1/sandboxes/images/{image_name}: name
+    /v1/sandboxes/instances/{sandbox_name}: name
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: name
+    /v1/sandboxes/volumes/{volume_name}: name
     /v1/secrets/{secret_name}: name
     /v1/teams/{team_id}/secrets/{secret_name}: name
     /v1/models/{model_id}/environments/{env_name}: name
   # A secret's value is replaced by the same POST that makes it (an upsert
   # by name), which names the secret in its body.
   updates:
+    # The same POST again imports a new version of the image, and changes a
+    # project's default accelerator.
+    /v1/sandboxes/images/{image_name}: {path: /v1/sandboxes/images, method: post}
+    /v1/training_projects/{training_project_id}: {path: /v1/training_projects, method: post}
     /v1/secrets/{secret_name}: {path: '/v1/secrets', method: post}
     /v1/teams/{team_id}/secrets/{secret_name}: {path: '/v1/teams/{team_id}/secrets', method: post}
   # The name is the secret's identity: a changed name would upsert a second
@@ -125,6 +219,12 @@ overrides:
     /v1/access/identity_providers/{identity_provider_id}: [custom.issuer_url]
     # Copied into permissions once, by the create.
     /v1/access/roles/{role_id}: [template_role_id]
+    /v1/library_listings/{user_defined_listing_id}/versions/{version_tag}: [replace_model]
+    /v1/models/{model_id}/deployments/{deployment_id}: [source]
+    /v1/sandboxes/images/{image_name}: [name]
+    /v1/training_projects/{training_project_id}: [name]
+    # Only the priority can change, and only while the job waits.
+    /v1/training_projects/{training_project_id}/jobs/{training_job_id}: [bdn, compute, enable_baseten_workdir, image, interactive_session, name, runtime, truss_user_env, weights]
     # An environment is named by its create only; its update takes no name.
     /v1/models/{model_id}/environments/{env_name}:
     - name
@@ -135,6 +235,8 @@ overrides:
     /v1/teams/{team_id}/secrets/{secret_name}:
     - name
   carry:
+    /v1/sandboxes/images/{image_name}: [name]
+    /v1/training_projects/{training_project_id}: [name]
     /v1/secrets/{secret_name}:
     - name
     /v1/teams/{team_id}/secrets/{secret_name}:
@@ -152,6 +254,8 @@ describe:
     spec.template_role_id: Its permissions are copied once, when the role is made. Leave permissions unset with it, or the copied ones are removed.
   EnvironmentGroup:
     spec.manage_access.user_ids: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+  Drive:
+    spec.name: Fixed. Baseten makes one up when it is left out.
   GatewayEndpoint:
     spec.targets: Exactly one, for now.
   GridRoute:
@@ -159,11 +263,32 @@ describe:
     spec.display_name: Needed for an INTELLIGENT target.
   GridTeamConfiguration:
     spec.harness_defaults: Route IDs, by coding tool and role. A role left out stays as it is; null goes back to the team's default.
+  LibraryListingVersion:
+    spec.is_live: Making a version live takes the place of the one that is.
+    spec.replace_model: Lets the version come from another model than the listing's. Read only when the version is made.
+  ModelDeployment:
+    spec.source: How the deployment is made. Fixed; a new source is a new deployment.
+    spec.name: Also the name the deployment is made with, unless source.deployment.deployment_name gives another.
+  Sandbox:
+    spec.envs: A secret variable's value is never read back, so a value changed elsewhere is not seen. To keep values out of this object, leave this unset and point secretRefs.envs at a Secret key that holds the whole list as JSON.
+    spec.lifecycle: When a policy here ends the sandbox, the object makes it again. Leave it unset for one that should last.
+  SandboxImage:
+    spec.image: The registry image to import, with its host. Changing it imports a new version under the same name.
+    spec.docker_config: Registry credentials for a private image. Set it with secretRefs.
+  SandboxPreview:
+    spec.public: Whether anyone with the URL can reach the port. A private preview needs a token, made outside Kubernetes.
+    spec.expires_at: The preview is made again once it has expired, for as long as the object is there.
+  SandboxVolume:
+    spec.size: A size such as 10Gi, or a number of Mi. It can grow, never shrink.
   ServiceAccount:
     spec.disabled: Baseten deletes only a disabled service account that no trust rule uses. Set this to true before you delete the object.
     spec.preset_permissions: Leave unset for an account whose access comes from AccessAssignment objects. It cannot be added to one later.
   TeamEnvironmentGroup:
     spec.manage_access.user_ids: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+  TrainingJob:
+    spec.priority: Can change only while the job is waiting to start.
+  TrainingProject:
+    spec.name: Fixed. A project that has this name already is taken over.
   TeamTrainingCapacity:
     spec.max_gpus: The team's quota for this GPU type. Deleting the object leaves the quota as it is.
   ModelEnvironment:
