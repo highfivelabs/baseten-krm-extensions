@@ -208,7 +208,8 @@ already has takes that one over; an image gets a new version.
 **Secrets.** Keep a sandbox's variables in a Kubernetes Secret with
 `spec.secretRefs: {envs: {name, key}}`, where the key holds the whole list as
 JSON (`[{"name": "TOKEN", "value": "..."}]`), and a private image's
-credentials with `docker_config` the same way.
+credentials with `docker_config` the same way. A preview's secret header is
+one field: `secretRefs: {request_headers.Authorization: {name, key}}`.
 
 ## For agents (MCP)
 

@@ -287,7 +287,7 @@ describe:
   SandboxPreview:
     spec.public: Whether anyone with the URL can reach the port. A private preview needs a token, made outside Kubernetes.
     spec.expires_at: Must be in the future. Once it has passed the preview is gone, and the object is not Ready until this is moved or the object is deleted.
-    spec.request_headers: Added to each request. The values are never read back, so one changed elsewhere is not seen.
+    spec.request_headers: Added to each request. The values are never read back, so one changed elsewhere is not seen. Set a secret one with secretRefs, as request_headers.Authorization.
   SandboxVolume:
     spec.size: A size such as 10Gi, or a number of Mi. It can grow, never shrink.
   ServiceAccount:
