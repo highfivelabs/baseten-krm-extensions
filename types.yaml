@@ -174,3 +174,544 @@ kinds:
     id: example-id
     team_name: example-team-name
   readiness: fake
+- kind: AccessAssignment
+  group: access.baseten.hfl.dev
+  version: v1alpha1
+  plural: accessassignments
+  shape: crud
+  create:
+    method: POST
+    path: /v1/access/assignments
+  read:
+    method: GET
+    path: /v1/access/assignments/{assignment_id}
+  delete:
+    method: DELETE
+    path: /v1/access/assignments/{assignment_id}
+  id:
+    param: assignment_id
+    from: id
+  terraform: []
+  sample:
+    role_id: example-role-id
+    subject_type: USER
+    subject_id: example-subject-id
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    created_by: example-created-by
+    granted_via: ASSIGNMENT
+    role_name: example-role-name
+    subject_name: example-subject-name
+    team_name: example-team-name
+  readiness: fake
+- kind: AccessIdentityProvider
+  group: access.baseten.hfl.dev
+  version: v1alpha1
+  plural: accessidentityproviders
+  shape: crud
+  create:
+    method: POST
+    path: /v1/access/identity_providers
+  read:
+    method: GET
+    path: /v1/access/identity_providers/{identity_provider_id}
+  update:
+    method: PATCH
+    path: /v1/access/identity_providers/{identity_provider_id}
+  delete:
+    method: DELETE
+    path: /v1/access/identity_providers/{identity_provider_id}
+  id:
+    param: identity_provider_id
+    from: id
+  createOnly:
+  - custom.issuer_url
+  - predefined
+  terraform: []
+  sample:
+    name: github
+    predefined:
+      kind: GITHUB_ACTIONS
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    created_by: example-created-by
+    updated_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: AccessRole
+  group: access.baseten.hfl.dev
+  version: v1alpha1
+  plural: accessroles
+  shape: crud
+  create:
+    method: POST
+    path: /v1/access/roles
+  read:
+    method: GET
+    path: /v1/access/roles/{role_id}
+  update:
+    method: PATCH
+    path: /v1/access/roles/{role_id}
+  delete:
+    method: DELETE
+    path: /v1/access/roles/{role_id}
+  id:
+    param: role_id
+    from: id
+  writeOnly:
+  - template_role_id
+  createOnly:
+  - kind
+  - team_id
+  - template_role_id
+  compare:
+    permissions: unordered
+    include_role_ids: unordered
+  terraform: []
+  sample:
+    name: deployer
+    kind: TEAM
+    permissions:
+    - model.read
+  serverFields:
+    built_in: true
+    include_roles: []
+    team_name: example-team-name
+  readiness: fake
+- kind: AccessTrustRule
+  group: access.baseten.hfl.dev
+  version: v1alpha1
+  plural: accesstrustrules
+  shape: crud
+  create:
+    method: POST
+    path: /v1/access/trust_rules
+  read:
+    method: GET
+    path: /v1/access/trust_rules/{trust_rule_id}
+  update:
+    method: PATCH
+    path: /v1/access/trust_rules/{trust_rule_id}
+  delete:
+    method: DELETE
+    path: /v1/access/trust_rules/{trust_rule_id}
+  id:
+    param: trust_rule_id
+    from: id
+  createOnly:
+  - identity_provider_id
+  terraform: []
+  sample:
+    name: example-name
+    identity_provider_id: example-identity-provider-id
+    service_account_id: example-service-account-id
+    condition: example-condition
+    audience: example-audience
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    created_by: example-created-by
+    identity_provider_name: example-identity-provider-name
+    last_used_at: '2000-01-01T00:00:00Z'
+    service_account_name: example-service-account-name
+    team_id: example-team-id
+    team_name: example-team-name
+    updated_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: EnvironmentGroup
+  group: environment.baseten.hfl.dev
+  version: v1alpha1
+  plural: environmentgroups
+  shape: settings
+  read:
+    method: GET
+    path: /v1/environment_groups/{env_name}
+  update:
+    method: PATCH
+    path: /v1/environment_groups/{env_name}
+  params:
+  - name: env_name
+    field: envName
+  terraform: []
+  sample:
+    envName: example-env-name
+    manage_access:
+      is_restricted: true
+      user_ids:
+      - example-user-id
+  serverFields:
+    name: example-name
+    team_id: example-team-id
+    team_name: example-team-name
+  readiness: fake
+- kind: GatewayEndpoint
+  group: gateway.baseten.hfl.dev
+  version: v1alpha1
+  plural: gatewayendpoints
+  shape: crud
+  create:
+    method: POST
+    path: /v1/gateway/endpoints
+  read:
+    method: GET
+    path: /v1/gateway/endpoints/{endpoint_id}
+  update:
+    method: PATCH
+    path: /v1/gateway/endpoints/{endpoint_id}
+  delete:
+    method: DELETE
+    path: /v1/gateway/endpoints/{endpoint_id}
+  id:
+    param: endpoint_id
+    from: id
+  createOnly:
+  - region
+  - slug
+  terraform: []
+  sample:
+    slug: example/chat
+    targets:
+    - provider: ANTHROPIC
+      secret_id: example-secret-id
+      target_model: example-model
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    updated_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: GridConnection
+  group: grid.baseten.hfl.dev
+  version: v1alpha1
+  plural: gridconnections
+  shape: crud
+  create:
+    method: POST
+    path: /v1/grid/connections
+  read:
+    method: GET
+    path: /v1/grid/connections/{connection_id}
+  update:
+    method: PATCH
+    path: /v1/grid/connections/{connection_id}
+  delete:
+    method: DELETE
+    path: /v1/grid/connections/{connection_id}
+  id:
+    param: connection_id
+    from: id
+  createOnly:
+  - team_id
+  terraform: []
+  sample:
+    config:
+      provider: ANTHROPIC
+      secret_name: example-secret
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    team_name: example-team-name
+    updated_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: GridMachineUser
+  group: grid.baseten.hfl.dev
+  version: v1alpha1
+  plural: gridmachineusers
+  shape: crud
+  create:
+    method: POST
+    path: /v1/grid/machine_users
+  read:
+    method: GET
+    path: /v1/grid/machine_users/{machine_user_id}
+  update:
+    method: PATCH
+    path: /v1/grid/machine_users/{machine_user_id}
+  delete:
+    method: DELETE
+    path: /v1/grid/machine_users/{machine_user_id}
+  id:
+    param: machine_user_id
+    from: id
+  createOnly:
+  - team_id
+  terraform: []
+  sample:
+    name: example-name
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    created_by: example-created-by
+    team_name: example-team-name
+  readiness: fake
+- kind: GridRoute
+  group: grid.baseten.hfl.dev
+  version: v1alpha1
+  plural: gridroutes
+  shape: crud
+  create:
+    method: POST
+    path: /v1/grid/routes
+  read:
+    method: GET
+    path: /v1/grid/routes/{route_id}
+  update:
+    method: PATCH
+    path: /v1/grid/routes/{route_id}
+  delete:
+    method: DELETE
+    path: /v1/grid/routes/{route_id}
+  id:
+    param: route_id
+    from: id
+  createOnly:
+  - target
+  - team_id
+  terraform: []
+  sample:
+    target:
+      type: CONNECTION
+      model: example-model
+      connection_id: example-connection-id
+    display_name: Chat
+  serverFields:
+    aliases: []
+    created_at: '2000-01-01T00:00:00Z'
+    invoke_url: example-invoke-url
+    metadata:
+      slug: example-slug
+      display_name: example-display-name
+      release_date: example-release-date
+      provider: example-provider
+      context_window: 1
+      max_output_tokens: 1
+      input_modalities: []
+      tools: true
+      reasoning_effort_levels: []
+      parallel_tool_calls: true
+      supported_api_formats: {}
+      cost: {}
+      api_formats: []
+    name: example-name
+    team_name: example-team-name
+  readiness: fake
+- kind: GridTeamConfiguration
+  group: grid.baseten.hfl.dev
+  version: v1alpha1
+  plural: gridteamconfigurations
+  shape: settings
+  read:
+    method: GET
+    path: /v1/grid/team_settings
+    query:
+      team_id: "{team_id}"
+  update:
+    method: PATCH
+    path: /v1/grid/team_settings
+  terraform: []
+  sample:
+    team_id: example-team-id
+    spend_limit:
+      per_member_monthly_limit_usd: '200'
+  serverFields:
+    team_name: example-team-name
+  readiness: fake
+- kind: GridUserConfiguration
+  group: grid.baseten.hfl.dev
+  version: v1alpha1
+  plural: griduserconfigurations
+  shape: settings
+  read:
+    method: GET
+    path: /v1/grid/team_settings/users/{user_id}
+    query:
+      team_id: "{team_id}"
+  update:
+    method: PATCH
+    path: /v1/grid/team_settings/users/{user_id}
+  params:
+  - name: user_id
+    field: userID
+  terraform: []
+  sample:
+    userID: example-user-id
+    team_id: example-team-id
+    spend_limit:
+      user_monthly_limit_usd: '200'
+  serverFields:
+    blocked_by: member
+    email: example-email
+    is_blocked: true
+    month_spend_usd: example-month-spend-usd
+    team_name: example-team-name
+    user_id: example-user-id
+  readiness: fake
+- kind: OrganizationConfiguration
+  group: organization.baseten.hfl.dev
+  version: v1alpha1
+  plural: organizationconfigurations
+  shape: settings
+  read:
+    method: GET
+    path: /v1/organizations/me
+  update:
+    method: PATCH
+    path: /v1/organizations/me
+  terraform: []
+  sample:
+    allow_personal_api_keys: false
+  serverFields:
+    aws_assume_role:
+      baseten_role_arn: example-baseten-role-arn
+      external_id: example-external-id
+    created_at: '2000-01-01T00:00:00Z'
+    name: example-name
+    org_id: example-org-id
+  readiness: fake
+- kind: ServiceAccount
+  group: service.baseten.hfl.dev
+  version: v1alpha1
+  plural: serviceaccounts
+  shape: crud
+  create:
+    method: POST
+    path: /v1/service_accounts
+    request:
+      name: "{name}"
+      description: "{description}"
+      team_id: "{team_id}"
+      preset_permissions: "{preset_permissions}"
+  read:
+    method: GET
+    path: /v1/service_accounts/{service_account_id}
+  update:
+    method: PATCH
+    path: /v1/service_accounts/{service_account_id}
+  delete:
+    method: DELETE
+    path: /v1/service_accounts/{service_account_id}
+  id:
+    param: service_account_id
+    from: id
+  createOnly:
+  - team_id
+  terraform: []
+  sample:
+    name: example-name
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    last_used_at: '2000-01-01T00:00:00Z'
+    updated_at: '2000-01-01T00:00:00Z'
+  readiness: fake
+- kind: Team
+  group: team.baseten.hfl.dev
+  version: v1alpha1
+  plural: teams
+  shape: crud
+  create:
+    method: POST
+    path: /v1/teams
+  read:
+    method: GET
+    path: /v1/teams/{team_id}
+  update:
+    method: PATCH
+    path: /v1/teams/{team_id}
+  delete:
+    method: DELETE
+    path: /v1/teams/{team_id}
+  id:
+    param: team_id
+    from: id
+  protect: Deleting the team also deletes its models, chains, training projects, secrets and service accounts, for good.
+  terraform: []
+  sample:
+    name: example-name
+  serverFields:
+    created_at: '2000-01-01T00:00:00Z'
+    default: true
+  readiness: fake
+- kind: TeamEnvironmentGroup
+  group: team.baseten.hfl.dev
+  version: v1alpha1
+  plural: teamenvironmentgroups
+  shape: settings
+  read:
+    method: GET
+    path: /v1/teams/{team_id}/environment_groups/{env_name}
+  update:
+    method: PATCH
+    path: /v1/teams/{team_id}/environment_groups/{env_name}
+  params:
+  - name: team_id
+    field: teamID
+  - name: env_name
+    field: envName
+  terraform: []
+  sample:
+    teamID: example-team-id
+    envName: example-env-name
+    manage_access:
+      is_restricted: true
+      user_ids:
+      - example-user-id
+  serverFields:
+    name: example-name
+    team_id: example-team-id
+    team_name: example-team-name
+  readiness: fake
+- kind: TeamTrainingCapacity
+  group: team.baseten.hfl.dev
+  version: v1alpha1
+  plural: teamtrainingcapacities
+  shape: settings
+  read:
+    method: GET
+    path: /v1/training/capacity
+  update:
+    method: PATCH
+    path: /v1/training/capacity
+  terraform: []
+  sample:
+    team_id: example-team-id
+    gpu_type: example-gpu-type
+    max_gpus: 1
+  serverFields:
+    gpu_capacities: []
+    spot_enabled: false
+    team_gpu_capacities: []
+  readiness: fake
+- kind: TeamUser
+  group: team.baseten.hfl.dev
+  version: v1alpha1
+  plural: teamusers
+  shape: crud
+  create:
+    method: POST
+    path: /v1/teams/{team_id}/users
+  read:
+    method: GET
+    path: /v1/teams/{team_id}/users/{user_id}
+    absent:
+      direct_team_role: null
+  update:
+    method: PATCH
+    path: /v1/teams/{team_id}/users/{user_id}
+  delete:
+    method: DELETE
+    path: /v1/teams/{team_id}/users/{user_id}
+  params:
+  - name: team_id
+    field: teamID
+  id:
+    param: user_id
+    from: user_id
+  createOnly:
+  - user_id
+  terraform: []
+  sample:
+    teamID: example-team-id
+    user_id: example-user-id
+    team_role: TEAM_VIEWER
+  serverFields:
+    direct_team_role: TEAM_VIEWER
+    effective_team_role: TEAM_VIEWER
+    team_id: example-team-id
+    team_name: example-team-name
+    user_email: example-user-email
+    user_name: example-user-name
+  readiness: fake

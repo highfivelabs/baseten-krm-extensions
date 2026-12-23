@@ -1,12 +1,15 @@
 # baseten-krm-extensions
 
-Kubernetes kinds for the Baseten configuration that Baseten's own Terraform
-provider (`basetenlabs/baseten`) manages: models, their environments, and
-secrets. Baseten publishes no Kubernetes operator.
+Kubernetes kinds for Baseten: models, their environments and secrets, which
+Baseten's own Terraform provider (`basetenlabs/baseten`) manages too, and what
+it does not: teams and access, service accounts and identity federation,
+Gateway endpoints, Grid routes and limits, and organization settings. Baseten
+publishes no Kubernetes operator.
 
 By the numbers: `basetenlabs/baseten` 0.1.0 (MIT) has 2
-resources. This repository adds **4 kinds** standing in for **2 of 2 (100%)**
-of them, one part of `baseten_model` excepted (below).
+resources. Of this repository's **21 kinds**, 4 stand in for **2 of 2 (100%)**
+of them, one part of `baseten_model` excepted (below), and 17 are for API
+resources it has no type for. `docs/coverage` counts the whole API.
 
 **Readiness:** every kind is `fake`: proven against the fake API built from
 `types.yaml` (`TestEveryKindOnFake`, and the rehearsal cassettes in
@@ -24,7 +27,8 @@ never committed here.
 [krm-rest-runtime](https://github.com/highfivelabs/krm-rest-runtime)'s generator
 finds every resource the API exposes in a create/read/update/delete shape,
 keeps those that stand in for a Terraform resource in the gap list
-(`hack/gen/terraform-gaps.json`), and writes:
+(`hack/gen/terraform-gaps.json`) and those `vendor.yaml`'s `apiKinds` names,
+and writes:
 
 - `types.yaml`: per kind, its API calls, path parameters and Terraform equivalents
 - `config/crds/`: one CRD per kind, its spec the API's request body
@@ -46,6 +50,11 @@ team's secrets; `readFrom` finds a secret in its list (the API has no GET of
 one); `updates` replaces a secret's value with the same upserting POST that
 makes it; `idFrom` takes a model's ID from the create's `{model, deployment}`
 answer and names secrets and environments by their names.
+
+`hooks.go` holds what a descriptor can't say: for eight kinds, Baseten
+answers a field in another shape than it takes it (a role's included roles
+whole, not by ID), and an update of a role adds to its lists rather than
+replacing them.
 
 ## Install
 
@@ -121,6 +130,44 @@ Baseten never returns a secret's value: a value changed outside Kubernetes
 is not seen, and a changed `value` is written again. A
 secret's name is its identity, set by the create only. `Secret` belongs to
 the API key's primary team; `TeamSecret` to the team its `teamID` names.
+
+### Access, teams, Gateway and Grid
+
+These have no Terraform type. Most need an organization administrator's API
+key.
+
+| Kind (`<group>.baseten.hfl.dev/v1alpha1`) | Shape | What it manages |
+| --- | --- | --- |
+| `access` `AccessAssignment` | crud | A role given to a user, service account or directory group |
+| `access` `AccessIdentityProvider` | crud | An identity provider whose tokens Baseten accepts |
+| `access` `AccessRole` | crud | A custom role |
+| `access` `AccessTrustRule` | crud | Which of a provider's tokens act as a service account |
+| `service` `ServiceAccount` | crud | An identity for workloads |
+| `team` `Team`, `TeamUser` | crud | A team, and a user's role on it |
+| `environment` `EnvironmentGroup`, `team` `TeamEnvironmentGroup` | settings | Who may manage an environment, for the default team or a named one |
+| `team` `TeamTrainingCapacity` | settings | A team's training quota for one GPU type |
+| `organization` `OrganizationConfiguration` | settings | Which API keys members may make, and who manages team roles |
+| `gateway` `GatewayEndpoint` | crud | A Gateway slug and the provider behind it |
+| `grid` `GridConnection`, `GridRoute` | crud | A provider's credentials for Grid, and a route to a model |
+| `grid` `GridMachineUser` | crud | An application's own identity and budget in Grid |
+| `grid` `GridTeamConfiguration`, `GridUserConfiguration` | settings | Default routes and monthly spend limits |
+
+**Deleting.** A settings kind's object leaves the settings as they are when
+it goes. A `Team`'s takes the team's models, secrets and service accounts
+with it, so the team is deleted only if the object carries
+`krm.hfl.dev/deletion-policy: delete`; until then it stays, not Ready. A
+`ServiceAccount` has to have `spec.disabled: true` first: Baseten refuses to
+delete an enabled one, and one a trust rule uses. A role in use, and an
+identity provider a trust rule names, are refused until they are free.
+
+**Kept out.** A `GridMachineUser` makes no API key: Baseten shows a key once,
+in the answer to the call that makes it. A user's Grid limit for the current
+month only is left out too, since a spec would set it again every month.
+
+**Managers of an environment.** Baseten lists administrators, who always have
+access, among an environment's managers and does not say which they are. So a
+manager added outside Kubernetes is not removed until the spec's own list
+changes.
 
 ## For agents (MCP)
 

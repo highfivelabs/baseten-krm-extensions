@@ -1,0 +1,85 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/v1/grid/machine_users",
+      "body": "{\"name\":\"example-name\"}",
+      "status": 201,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"example-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"example-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"example-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/grid/machine_users/270000008",
+      "body": "{\"name\":\"changed-name\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"changed-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"changed-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/grid/machine_users/270000008",
+      "body": "{\"name\":\"hfl-live-drift\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"hfl-live-drift\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"hfl-live-drift\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/grid/machine_users/270000008",
+      "body": "{\"name\":\"changed-name\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"changed-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"created_at\":\"2000-01-01T00:00:00Z\",\"created_by\":\"example-created-by\",\"id\":270000008,\"name\":\"changed-name\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/machine_users/270000008",
+      "status": 404,
+      "contentType": "text/plain; charset=utf-8",
+      "response": "{\"message\":\"Not Found\"}\n"
+    }
+  ]
+}

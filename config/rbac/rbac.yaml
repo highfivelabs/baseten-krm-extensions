@@ -16,14 +16,37 @@ metadata:
   name: baseten-krm-extensions-manager
 rules:
 - apiGroups:
+  - access.baseten.hfl.dev
+  - environment.baseten.hfl.dev
+  - gateway.baseten.hfl.dev
+  - grid.baseten.hfl.dev
   - model.baseten.hfl.dev
+  - organization.baseten.hfl.dev
   - secret.baseten.hfl.dev
+  - service.baseten.hfl.dev
   - team.baseten.hfl.dev
   resources:
+  - accessassignments
+  - accessidentityproviders
+  - accessroles
+  - accesstrustrules
+  - environmentgroups
+  - gatewayendpoints
+  - gridconnections
+  - gridmachineusers
+  - gridroutes
+  - gridteamconfigurations
+  - griduserconfigurations
   - modelenvironments
   - models
+  - organizationconfigurations
   - secrets
+  - serviceaccounts
+  - teamenvironmentgroups
+  - teams
   - teamsecrets
+  - teamtrainingcapacities
+  - teamusers
   verbs:
   - get
   - list
@@ -31,27 +54,73 @@ rules:
   - update
   - patch
 - apiGroups:
+  - access.baseten.hfl.dev
+  - environment.baseten.hfl.dev
+  - gateway.baseten.hfl.dev
+  - grid.baseten.hfl.dev
   - model.baseten.hfl.dev
+  - organization.baseten.hfl.dev
   - secret.baseten.hfl.dev
+  - service.baseten.hfl.dev
   - team.baseten.hfl.dev
   resources:
+  - accessassignments/status
+  - accessidentityproviders/status
+  - accessroles/status
+  - accesstrustrules/status
+  - environmentgroups/status
+  - gatewayendpoints/status
+  - gridconnections/status
+  - gridmachineusers/status
+  - gridroutes/status
+  - gridteamconfigurations/status
+  - griduserconfigurations/status
   - modelenvironments/status
   - models/status
+  - organizationconfigurations/status
   - secrets/status
+  - serviceaccounts/status
+  - teamenvironmentgroups/status
+  - teams/status
   - teamsecrets/status
+  - teamtrainingcapacities/status
+  - teamusers/status
   verbs:
   - get
   - update
   - patch
 - apiGroups:
+  - access.baseten.hfl.dev
+  - environment.baseten.hfl.dev
+  - gateway.baseten.hfl.dev
+  - grid.baseten.hfl.dev
   - model.baseten.hfl.dev
+  - organization.baseten.hfl.dev
   - secret.baseten.hfl.dev
+  - service.baseten.hfl.dev
   - team.baseten.hfl.dev
   resources:
+  - accessassignments/finalizers
+  - accessidentityproviders/finalizers
+  - accessroles/finalizers
+  - accesstrustrules/finalizers
+  - environmentgroups/finalizers
+  - gatewayendpoints/finalizers
+  - gridconnections/finalizers
+  - gridmachineusers/finalizers
+  - gridroutes/finalizers
+  - gridteamconfigurations/finalizers
+  - griduserconfigurations/finalizers
   - modelenvironments/finalizers
   - models/finalizers
+  - organizationconfigurations/finalizers
   - secrets/finalizers
+  - serviceaccounts/finalizers
+  - teamenvironmentgroups/finalizers
+  - teams/finalizers
   - teamsecrets/finalizers
+  - teamtrainingcapacities/finalizers
+  - teamusers/finalizers
   verbs:
   - update
 - apiGroups:

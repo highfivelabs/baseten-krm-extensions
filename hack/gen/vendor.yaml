@@ -17,10 +17,77 @@ terraform:
   provider: basetenlabs/baseten
   prefix: baseten
   gaps: terraform-gaps.json
+# A body field the create takes and the update does not is left out of updates.
+createOnlyFromSpec: true
 specs:
 - file: specs/baseten.json
   url: https://raw.githubusercontent.com/basetenlabs/baseten-go/bf29b40a36daef871c47528b86b9892c09c8be24/internal/tools/apigen/specs/management.json
 overrides:
+  # Kinds for API resources Terraform has no type for: item path -> kind.
+  apiKinds:
+    /v1/access/assignments/{assignment_id}: AccessAssignment
+    /v1/access/identity_providers/{identity_provider_id}: AccessIdentityProvider
+    /v1/access/roles/{role_id}: AccessRole
+    /v1/access/trust_rules/{trust_rule_id}: AccessTrustRule
+    /v1/environment_groups/{env_name}: EnvironmentGroup
+    /v1/gateway/endpoints/{endpoint_id}: GatewayEndpoint
+    /v1/grid/connections/{connection_id}: GridConnection
+    /v1/grid/machine_users/{machine_user_id}: GridMachineUser
+    /v1/grid/routes/{route_id}: GridRoute
+    /v1/grid/team_settings: GridTeamConfiguration
+    /v1/grid/team_settings/users/{user_id}: GridUserConfiguration
+    /v1/organizations/me: OrganizationConfiguration
+    /v1/service_accounts/{service_account_id}: ServiceAccount
+    /v1/teams/{team_id}: Team
+    /v1/teams/{team_id}/environment_groups/{env_name}: TeamEnvironmentGroup
+    /v1/teams/{team_id}/users/{user_id}: TeamUser
+    /v1/training/capacity: TeamTrainingCapacity
+  # Samples where the spec requires no field, or the default one is refused.
+  apiSamples:
+    /v1/access/identity_providers/{identity_provider_id}: {name: github, predefined: {kind: GITHUB_ACTIONS}}
+    /v1/access/roles/{role_id}: {name: deployer, kind: TEAM, permissions: [model.read]}
+    /v1/environment_groups/{env_name}: {manage_access: {is_restricted: true, user_ids: [example-user-id]}}
+    /v1/teams/{team_id}/environment_groups/{env_name}: {manage_access: {is_restricted: true, user_ids: [example-user-id]}}
+    /v1/gateway/endpoints/{endpoint_id}: {slug: example/chat, targets: [{provider: ANTHROPIC, secret_id: example-secret-id, target_model: example-model}]}
+    /v1/grid/connections/{connection_id}: {config: {provider: ANTHROPIC, secret_name: example-secret}}
+    /v1/grid/routes/{route_id}: {display_name: Chat, target: {type: CONNECTION, model: example-model, connection_id: example-connection-id}}
+    /v1/grid/team_settings: {team_id: example-team-id, spend_limit: {per_member_monthly_limit_usd: "200"}}
+    /v1/grid/team_settings/users/{user_id}: {team_id: example-team-id, spend_limit: {user_monthly_limit_usd: "200"}}
+    /v1/organizations/me: {allow_personal_api_keys: false}
+  # Answered once, by the create, and kept nowhere: make a machine user's
+  # keys outside Kubernetes.
+  dropFields:
+    /v1/grid/machine_users/{machine_user_id}: [api_key]
+    # Holds for the current month only: kept in a spec, it would come back
+    # every month.
+    /v1/grid/team_settings/users/{user_id}: [spend_limit.month_override_usd]
+  # Only an update can disable a service account, and only a disabled one can
+  # be deleted.
+  extraFields:
+    /v1/service_accounts/{service_account_id}: {disabled: {type: boolean}}
+    # The API guesses the team only for a caller in one.
+    /v1/grid/team_settings: {team_id: {type: string, required: true}}
+    /v1/grid/team_settings/users/{user_id}: {team_id: {type: string, required: true}}
+  omitOnCreate:
+    /v1/service_accounts/{service_account_id}: [disabled]
+  # The team a settings read is for: spec.team_id, sent in the update's body.
+  readQuery:
+    /v1/grid/team_settings: {team_id: "{team_id}"}
+    /v1/grid/team_settings/users/{user_id}: {team_id: "{team_id}"}
+  # Read back in another shape, which hooks.go turns into the spec's.
+  readable:
+    /v1/access/roles/{role_id}: [include_role_ids]
+    /v1/teams/{team_id}/users/{user_id}: [team_role]
+    /v1/training/capacity: [team_id, gpu_type, max_gpus]
+  # Access through a directory group, or as an administrator, is no role
+  # given on the team: that user is read with no direct role.
+  absent:
+    /v1/teams/{team_id}/users/{user_id}: {direct_team_role: null}
+  protect:
+    /v1/teams/{team_id}: Deleting the team also deletes its models, chains, training projects, secrets and service accounts, for good.
+  compare:
+    # Sets: the API keeps no order.
+    /v1/access/roles/{role_id}: {permissions: unordered, include_role_ids: unordered}
   map:
     # baseten_model manages a model and, in its environments map, the
     # model's environments (model_environment.go): one kind each.
@@ -54,6 +121,10 @@ overrides:
   # secret, so it is set only by the create, and each update sends it back as
   # the API holds it.
   createOnly:
+    # The provider and its issuer are fixed; a custom provider's keys are not.
+    /v1/access/identity_providers/{identity_provider_id}: [custom.issuer_url]
+    # Copied into permissions once, by the create.
+    /v1/access/roles/{role_id}: [template_role_id]
     # An environment is named by its create only; its update takes no name.
     /v1/models/{model_id}/environments/{env_name}:
     - name
@@ -72,6 +143,29 @@ overrides:
 # CRD descriptions in our own words, for behaviour a schema can't say
 # (krm-rest-runtime's describe:). Never a vendor's text (HFL-1167).
 describe:
+  AccessIdentityProvider:
+    spec.predefined: Set this or custom, never both. Fixed when the provider is made.
+    spec.custom: Set this or predefined, never both. Its issuer is fixed; its jwks can change.
+  AccessRole:
+    spec.permissions: The whole list. A permission taken out of it is taken from the role.
+    spec.include_role_ids: The whole list, of built-in roles. One taken out of it is taken from the role.
+    spec.template_role_id: Its permissions are copied once, when the role is made. Leave permissions unset with it, or the copied ones are removed.
+  EnvironmentGroup:
+    spec.manage_access.user_ids: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+  GatewayEndpoint:
+    spec.targets: Exactly one, for now.
+  GridRoute:
+    spec.target: Fixed when the route is made.
+    spec.display_name: Needed for an INTELLIGENT target.
+  GridTeamConfiguration:
+    spec.harness_defaults: Route IDs, by coding tool and role. A role left out stays as it is; null goes back to the team's default.
+  ServiceAccount:
+    spec.disabled: Baseten deletes only a disabled service account that no trust rule uses. Set this to true before you delete the object.
+    spec.preset_permissions: Leave unset for an account whose access comes from AccessAssignment objects. It cannot be added to one later.
+  TeamEnvironmentGroup:
+    spec.manage_access.user_ids: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+  TeamTrainingCapacity:
+    spec.max_gpus: The team's quota for this GPU type. Deleting the object leaves the quota as it is.
   ModelEnvironment:
     spec.promotion_settings: A new environment promotes by rolling deployment unless rolling_deploy is false.
   Model:

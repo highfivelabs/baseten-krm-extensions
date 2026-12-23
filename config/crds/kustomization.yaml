@@ -2,8 +2,25 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+- access.baseten.hfl.dev_accessassignments.yaml
+- access.baseten.hfl.dev_accessidentityproviders.yaml
+- access.baseten.hfl.dev_accessroles.yaml
+- access.baseten.hfl.dev_accesstrustrules.yaml
 - core.baseten.hfl.dev_connections.yaml
+- environment.baseten.hfl.dev_environmentgroups.yaml
+- gateway.baseten.hfl.dev_gatewayendpoints.yaml
+- grid.baseten.hfl.dev_gridconnections.yaml
+- grid.baseten.hfl.dev_gridmachineusers.yaml
+- grid.baseten.hfl.dev_gridroutes.yaml
+- grid.baseten.hfl.dev_gridteamconfigurations.yaml
+- grid.baseten.hfl.dev_griduserconfigurations.yaml
 - model.baseten.hfl.dev_modelenvironments.yaml
 - model.baseten.hfl.dev_models.yaml
+- organization.baseten.hfl.dev_organizationconfigurations.yaml
 - secret.baseten.hfl.dev_secrets.yaml
+- service.baseten.hfl.dev_serviceaccounts.yaml
+- team.baseten.hfl.dev_teamenvironmentgroups.yaml
+- team.baseten.hfl.dev_teams.yaml
 - team.baseten.hfl.dev_teamsecrets.yaml
+- team.baseten.hfl.dev_teamtrainingcapacities.yaml
+- team.baseten.hfl.dev_teamusers.yaml

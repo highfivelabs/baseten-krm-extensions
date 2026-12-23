@@ -1,0 +1,43 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/environment_groups/example-env-name",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"name\":\"example-name\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/environment_groups/example-env-name",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"name\":\"example-name\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/teams/example-team-id/environment_groups/example-env-name",
+      "body": "{\"manage_access\":{\"is_restricted\":true,\"user_ids\":[\"example-user-id\"]}}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"manage_access\":{\"is_restricted\":true,\"user_ids\":[\"example-user-id\"]},\"name\":\"example-name\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/example-team-id/environment_groups/example-env-name",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"manage_access\":{\"is_restricted\":true,\"user_ids\":[\"example-user-id\"]},\"name\":\"example-name\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/teams/example-team-id/environment_groups/example-env-name",
+      "body": "{}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"manage_access\":{\"is_restricted\":true,\"user_ids\":[\"example-user-id\"]},\"name\":\"example-name\",\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    }
+  ]
+}

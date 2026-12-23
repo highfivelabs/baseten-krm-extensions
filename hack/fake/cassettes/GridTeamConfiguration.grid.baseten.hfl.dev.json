@@ -1,0 +1,43 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "GET",
+      "path": "/v1/grid/team_settings?team_id=example-team-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/team_settings?team_id=example-team-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/grid/team_settings",
+      "body": "{\"spend_limit\":{\"per_member_monthly_limit_usd\":\"200\"},\"team_id\":\"example-team-id\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"spend_limit\":{\"per_member_monthly_limit_usd\":\"200\"},\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/grid/team_settings?team_id=example-team-id",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"spend_limit\":{\"per_member_monthly_limit_usd\":\"200\"},\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/grid/team_settings",
+      "body": "{}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"spend_limit\":{\"per_member_monthly_limit_usd\":\"200\"},\"team_id\":\"example-team-id\",\"team_name\":\"example-team-name\"}\n"
+    }
+  ]
+}

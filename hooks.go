@@ -1,0 +1,220 @@
+// Copyright 2026 High Five Labs
+// SPDX-License-Identifier: Apache-2.0
+
+package extensions
+
+import (
+	"context"
+	"errors"
+	"math/big"
+	"slices"
+
+	"github.com/highfivelabs/krm-rest-runtime/descriptor"
+	"github.com/highfivelabs/krm-rest-runtime/reconciler"
+	"github.com/highfivelabs/krm-rest-runtime/rest"
+)
+
+// Hooks are for the kinds whose fields Baseten answers in another shape
+// than it takes them: each puts the answer in the spec's shape, so that
+// drift is compared like with like.
+var Hooks = map[string][]reconciler.Hook{
+	"AccessRole":            {roleLists},
+	"EnvironmentGroup":      {environmentManagers},
+	"GridRoute":             {routeClassifier},
+	"GridTeamConfiguration": {gridTeamConfiguration},
+	"GridUserConfiguration": {gridUserConfiguration},
+	"TeamEnvironmentGroup":  {environmentManagers},
+	"TeamTrainingCapacity":  {trainingCapacity},
+	"TeamUser":              {teamRole},
+}
+
+// roleLists: an update of a role adds to its lists, and takes what to
+// remove in fields of their own; a read answers the included roles whole.
+func roleLists(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, _ map[string]any) error {
+	exchange{
+		update: func(body, seen map[string]any) error {
+			if seen == nil {
+				return errors.New("the role was not read before its update")
+			}
+			for field, now := range map[string][]any{
+				"permissions":      list(seen["permissions"]),
+				"include_role_ids": includedRoles(seen),
+			} {
+				want, set := body[field].([]any)
+				if !set {
+					continue
+				}
+				remove := []any{}
+				for _, v := range now {
+					if !slices.Contains(want, v) {
+						remove = append(remove, v)
+					}
+				}
+				if len(remove) > 0 {
+					body[field+"_to_delete"] = remove
+				}
+			}
+			return nil
+		},
+		answer: func(role map[string]any) error {
+			if _, set := role["include_roles"]; set {
+				role["include_role_ids"] = includedRoles(role)
+			}
+			return nil
+		},
+	}.with(api)
+	return nil
+}
+
+// includedRoles are the IDs of the built-in roles a role includes.
+func includedRoles(role map[string]any) []any {
+	return ids(role["include_roles"], "id")
+}
+
+// environmentManagers: a read answers the managers as users, with the
+// administrators, who always have access, among them and nothing to tell
+// them apart. So managers the spec does not name are not drift, and the
+// list means nothing while the environment is not restricted.
+func environmentManagers(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	want, _ := body["manage_access"].(map[string]any)
+	wanted, set := want["user_ids"].([]any)
+	exchange{answer: func(group map[string]any) error {
+		access, _ := group["manage_access"].(map[string]any)
+		if _, answered := access["users"]; !answered {
+			return nil
+		}
+		access["user_ids"] = ids(access["users"], "user_id")
+		if !set {
+			return nil
+		}
+		missing := func(id any) bool { return !slices.Contains(list(access["user_ids"]), id) }
+		if access["is_restricted"] != true || !slices.ContainsFunc(wanted, missing) {
+			access["user_ids"] = wanted
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// routeClassifier: a route's target names its classifier by ID, and a read
+// answers the classifier whole.
+func routeClassifier(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, _ map[string]any) error {
+	exchange{answer: func(route map[string]any) error {
+		target, _ := route["target"].(map[string]any)
+		if classifier, whole := target["route_classifier"].(map[string]any); whole {
+			target["route_classifier_id"] = classifier["id"]
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// gridTeamConfiguration: a harness's default model is set by route ID and
+// read back as the route, and limits may be written another way.
+func gridTeamConfiguration(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	exchange{answer: func(settings map[string]any) error {
+		harnesses, _ := settings["harness_defaults"].(map[string]any)
+		for _, harness := range harnesses {
+			roles, _ := harness.(map[string]any)
+			for role, model := range roles {
+				if m, whole := model.(map[string]any); whole {
+					route, _ := m["route"].(map[string]any)
+					roles[role] = route["id"]
+				}
+			}
+		}
+		sameAmounts(body, settings)
+		return nil
+	}}.with(api)
+	return nil
+}
+
+func gridUserConfiguration(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	exchange{answer: func(settings map[string]any) error {
+		sameAmounts(body, settings)
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// sameAmounts writes each spend limit read as the spec writes it where both
+// are the same amount: "200" and "200.00".
+func sameAmounts(body, settings map[string]any) {
+	want, _ := body["spend_limit"].(map[string]any)
+	have, _ := settings["spend_limit"].(map[string]any)
+	for field, v := range want {
+		w, isText := v.(string)
+		h, alsoText := have[field].(string)
+		if !isText || !alsoText {
+			continue
+		}
+		a, ok := new(big.Rat).SetString(w)
+		b, ok2 := new(big.Rat).SetString(h)
+		if ok && ok2 && a.Cmp(b) == 0 {
+			have[field] = w
+		}
+	}
+}
+
+// trainingCapacity: every team's quotas are read together, and an update
+// answers the one it set. No quota for this team and GPU type yet reads as
+// one with no max_gpus, which the update then makes.
+func trainingCapacity(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	exchange{answer: func(answer map[string]any) error {
+		if _, own := answer["max_gpus"]; own {
+			return nil // in the spec's shape already, as the tests' fake API answers
+		}
+		quotas, listed := answer["team_gpu_capacities"].([]any)
+		if one, set := answer["team_gpu_capacity"]; set {
+			quotas, listed = []any{one}, true
+		}
+		if _, all := answer["gpu_capacities"]; !listed && !all {
+			return nil
+		}
+		clear(answer)
+		answer["team_id"], answer["gpu_type"] = body["team_id"], body["gpu_type"]
+		for _, q := range quotas {
+			quota, _ := q.(map[string]any)
+			if quota["team_id"] == body["team_id"] && quota["gpu_type"] == body["gpu_type"] {
+				for k, v := range quota {
+					answer[k] = v
+				}
+				answer["max_gpus"] = quota["limit"]
+			}
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// teamRole: the role a user was given on a team is read back apart from the
+// one they have in effect, through a directory group for one.
+func teamRole(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, _ map[string]any) error {
+	exchange{answer: func(user map[string]any) error {
+		if _, own := user["team_role"]; own {
+			return nil // as the tests' fake API answers
+		}
+		if role, set := user["direct_team_role"]; set {
+			user["team_role"] = role
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// list is v as a list, or an empty one.
+func list(v any) []any {
+	l, _ := v.([]any)
+	return l
+}
+
+// ids are the values of one field of each object in a list.
+func ids(v any, field string) []any {
+	out := []any{}
+	for _, e := range list(v) {
+		if m, ok := e.(map[string]any); ok && m[field] != nil {
+			out = append(out, m[field])
+		}
+	}
+	return out
+}

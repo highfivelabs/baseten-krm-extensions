@@ -1,0 +1,95 @@
+{
+  "recorded": "2000-01-01T00:00:00Z",
+  "target": "krm-rest-runtime fake API (built from types.yaml; not the vendor's API)",
+  "interactions": [
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"spot_enabled\":false,\"team_gpu_capacities\":[]}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"spot_enabled\":false,\"team_gpu_capacities\":[]}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/training/capacity",
+      "body": "{\"gpu_type\":\"example-gpu-type\",\"max_gpus\":1,\"team_id\":\"example-team-id\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"example-gpu-type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"example-gpu-type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"example-gpu-type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/training/capacity",
+      "body": "{\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"team_id\":\"example-team-id\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/training/capacity",
+      "body": "{\"gpu_type\":\"hfl-live-drift\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"hfl-live-drift\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"hfl-live-drift\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/training/capacity",
+      "body": "{\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"team_id\":\"example-team-id\"}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/training/capacity",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/training/capacity",
+      "body": "{}",
+      "status": 200,
+      "contentType": "application/json",
+      "response": "{\"gpu_capacities\":[],\"gpu_type\":\"changed-gpu_type\",\"max_gpus\":1,\"spot_enabled\":false,\"team_gpu_capacities\":[],\"team_id\":\"example-team-id\"}\n"
+    }
+  ]
+}
