@@ -52,17 +52,14 @@ spec:
                 type: string
                 description: Fills {model_id} in /v1/models/{model_id}/environments/{env_name}.
               name:
-                description: Name of the environment
                 type: string
               autoscaling_settings:
                 x-kubernetes-preserve-unknown-fields: true
-                description: Autoscaling settings for the environment
               promotion_settings:
                 x-kubernetes-preserve-unknown-fields: true
-                description: Promotion settings for the environment. New Model environments use rolling promotions by default. Set `rolling_deploy` to `false` to opt out.
+                description: A new environment promotes by rolling deployment unless rolling_deploy is false.
               request_backpressure_settings:
                 x-kubernetes-preserve-unknown-fields: true
-                description: Request backpressure settings for the environment.
               connectionRef:
                 type: object
                 description: The Connection to use; default "default" in the same namespace.
