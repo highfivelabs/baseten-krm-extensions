@@ -188,16 +188,22 @@ These have no Terraform type either.
 **Ready.** Baseten makes sandboxes, previews, volumes, drives, images and
 deployments after the call answers. Their objects are Ready once Baseten
 says they are up, and not Ready, with the reason, when it says they failed.
+A `TrainingJob` is Ready from the start, and not Ready once it has failed or
+was stopped.
 
-**Deleting.** `Drive`, `SandboxVolume`, `TrainingProject` and `TrainingJob`
-hold data or records that go for good, so each is deleted at Baseten only if
+**Deleting.** `Drive`, `SandboxImage`, `SandboxVolume`, `TrainingProject` and
+`TrainingJob` hold data or records that go for good, so each is deleted at Baseten only if
 the object carries `krm.hfl.dev/deletion-policy: delete`.
 
 **What ends on its own.** An object describes what should be there. A
-sandbox or preview that expires, or a training job somebody deletes at
-Baseten, is made again while its object is there; a job runs again, and costs
-again. Delete the object to be done with it. A job that has finished stays as
-its record and is not run again.
+sandbox that expires, or a training job somebody deletes at Baseten, is made
+again while its object is there; a job runs again, and costs again. Delete
+the object to be done with it. A job that has finished stays as its record
+and is not run again. A preview past its `expires_at` can't be made again, so
+its object is not Ready until you move the time or delete the object.
+
+**Names that exist.** A `SandboxImage` or `TrainingProject` whose name Baseten
+already has takes that one over; an image gets a new version.
 
 **Secrets.** Keep a sandbox's variables in a Kubernetes Secret with
 `spec.secretRefs: {envs: {name, key}}`, where the key holds the whole list as

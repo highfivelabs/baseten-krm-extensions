@@ -128,6 +128,15 @@ func TestSandboxEnvsFromASecret(t *testing.T) {
 	}
 }
 
+// What Baseten masks in a read is no drift.
+func TestMaskedValuesAreWriteOnly(t *testing.T) {
+	for kind, field := range map[string]string{"Sandbox": "envs", "SandboxPreview": "request_headers", "SandboxImage": "docker_config"} {
+		if !kindOf(t, kind).IsWriteOnly(field) {
+			t.Errorf("%s: %s is compared with a masked value", kind, field)
+		}
+	}
+}
+
 func TestDeploymentIsMadeWithItsName(t *testing.T) {
 	for spec, want := range map[string]any{
 		`{"name":"canary","source":{"deployment":{}}}`:                          "canary",

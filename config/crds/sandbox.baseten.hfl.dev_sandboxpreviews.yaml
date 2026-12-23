@@ -61,9 +61,10 @@ spec:
                 type: object
                 additionalProperties:
                   type: string
+                description: Added to each request. The values are never read back, so one changed elsewhere is not seen.
               expires_at:
                 type: string
-                description: The preview is made again once it has expired, for as long as the object is there.
+                description: Must be in the future. Once it has passed the preview is gone, and the object is not Ready until this is moved or the object is deleted.
               name:
                 type: string
               port:

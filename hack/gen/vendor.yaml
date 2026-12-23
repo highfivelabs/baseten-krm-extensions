@@ -130,6 +130,12 @@ overrides:
     /v1/sandboxes/instances/{sandbox_name}: {field: status, ready: [DEPLOYED, DEACTIVATING, DEACTIVATED, ARCHIVING, ARCHIVED, UNARCHIVING], failed: [FAILED]}
     /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: {field: status, ready: [DEPLOYED], failed: [FAILED]}
     /v1/sandboxes/volumes/{volume_name}: {field: status, ready: [DEPLOYED], failed: [FAILED]}
+    # A waiting job is Ready: its priority can still change. Names from
+    # Baseten's open-source client; the spec types the status as any text.
+    /v1/training_projects/{training_project_id}/jobs/{training_job_id}:
+      field: current_status
+      ready: [TRAINING_JOB_PENDING, TRAINING_JOB_CREATED, TRAINING_JOB_QUEUED, TRAINING_JOB_DEPLOYING, TRAINING_JOB_RUNNING, TRAINING_JOB_COMPLETED]
+      failed: [TRAINING_JOB_FAILED, TRAINING_JOB_DEPLOY_FAILED, TRAINING_JOB_STOPPED]
     /v1/models/{model_id}/deployments/{deployment_id}:
       field: status
       ready: [ACTIVE, DEACTIVATING, INACTIVE, UPDATING, SCALED_TO_ZERO, WAKING_UP]
@@ -159,12 +165,14 @@ overrides:
     /v1/loops/user_config: {response: user_config, request: ""}
     /v1/training_projects/{training_project_id}: {response: training_project, request: training_project}
     /v1/training_projects/{training_project_id}/jobs/{training_job_id}: {response: training_job, request: training_job}
-  # A secret variable's value is masked in every read.
+  # Values masked in every read: a secret variable's, a request header's.
   writeOnly:
     /v1/sandboxes/instances/{sandbox_name}: [envs]
+    /v1/sandboxes/instances/{sandbox_name}/previews/{preview_name}: [request_headers]
   protect:
     /v1/teams/{team_id}: Deleting the team also deletes its models, chains, training projects, secrets and service accounts, for good.
     /v1/drives/instances/{drive_name}: Deleting the drive deletes its data for good.
+    /v1/sandboxes/images/{image_name}: Deleting the image deletes every version under its name, those pushed outside Kubernetes too.
     /v1/sandboxes/volumes/{volume_name}: Deleting the volume deletes its data for good.
     /v1/training_projects/{training_project_id}: Deleting the project also deletes its training jobs.
     /v1/training_projects/{training_project_id}/jobs/{training_job_id}: Deleting the job stops it if it still runs, and its record goes for good.
@@ -273,11 +281,13 @@ describe:
     spec.envs: A secret variable's value is never read back, so a value changed elsewhere is not seen. To keep values out of this object, leave this unset and point secretRefs.envs at a Secret key that holds the whole list as JSON.
     spec.lifecycle: When a policy here ends the sandbox, the object makes it again. Leave it unset for one that should last.
   SandboxImage:
+    spec.name: Fixed. An image that has this name already is taken over and gets a new version.
     spec.image: The registry image to import, with its host. Changing it imports a new version under the same name.
     spec.docker_config: Registry credentials for a private image. Set it with secretRefs.
   SandboxPreview:
     spec.public: Whether anyone with the URL can reach the port. A private preview needs a token, made outside Kubernetes.
-    spec.expires_at: The preview is made again once it has expired, for as long as the object is there.
+    spec.expires_at: Must be in the future. Once it has passed the preview is gone, and the object is not Ready until this is moved or the object is deleted.
+    spec.request_headers: Added to each request. The values are never read back, so one changed elsewhere is not seen.
   SandboxVolume:
     spec.size: A size such as 10Gi, or a number of Mi. It can grow, never shrink.
   ServiceAccount:

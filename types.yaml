@@ -879,6 +879,7 @@ kinds:
   - image
   - memory
   - volume
+  protect: Deleting the image deletes every version under its name, those pushed outside Kubernetes too.
   createOnly:
   - name
   settle:
@@ -924,6 +925,8 @@ kinds:
   id:
     param: preview_name
     from: name
+  writeOnly:
+  - request_headers
   createOnly:
   - name
   - port
@@ -1187,6 +1190,19 @@ kinds:
   - truss_user_env
   - weights
   protect: Deleting the job stops it if it still runs, and its record goes for good.
+  settle:
+    field: current_status
+    ready:
+    - TRAINING_JOB_PENDING
+    - TRAINING_JOB_CREATED
+    - TRAINING_JOB_QUEUED
+    - TRAINING_JOB_DEPLOYING
+    - TRAINING_JOB_RUNNING
+    - TRAINING_JOB_COMPLETED
+    failed:
+    - TRAINING_JOB_FAILED
+    - TRAINING_JOB_DEPLOY_FAILED
+    - TRAINING_JOB_STOPPED
   envelope: training_job
   bodyEnvelope: training_job
   terraform: []

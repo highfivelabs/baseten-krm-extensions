@@ -49,6 +49,7 @@ spec:
             properties:
               name:
                 type: string
+                description: Fixed. An image that has this name already is taken over and gets a new version.
               image:
                 type: string
                 description: The registry image to import, with its host. Changing it imports a new version under the same name.
