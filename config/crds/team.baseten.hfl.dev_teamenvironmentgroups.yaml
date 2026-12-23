@@ -63,7 +63,7 @@ spec:
                     type: array
                     items:
                       type: string
-                    description: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+                    description: The whole list, used only while is_restricted is true. Administrators always have access and need not be on it.
                 required:
                 - is_restricted
               connectionRef:

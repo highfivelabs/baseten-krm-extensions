@@ -253,7 +253,7 @@ describe:
     spec.include_role_ids: The whole list, of built-in roles. One taken out of it is taken from the role.
     spec.template_role_id: Its permissions are copied once, when the role is made. Leave permissions unset with it, or the copied ones are removed.
   EnvironmentGroup:
-    spec.manage_access.user_ids: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+    spec.manage_access.user_ids: The whole list, used only while is_restricted is true. Administrators always have access and need not be on it.
   Drive:
     spec.name: Fixed. Baseten makes one up when it is left out.
   GatewayEndpoint:
@@ -284,7 +284,7 @@ describe:
     spec.disabled: Baseten deletes only a disabled service account that no trust rule uses. Set this to true before you delete the object.
     spec.preset_permissions: Leave unset for an account whose access comes from AccessAssignment objects. It cannot be added to one later.
   TeamEnvironmentGroup:
-    spec.manage_access.user_ids: Used only while is_restricted is true. Baseten lists administrators among the managers, so a manager added elsewhere stays until this list or is_restricted changes.
+    spec.manage_access.user_ids: The whole list, used only while is_restricted is true. Administrators always have access and need not be on it.
   TrainingJob:
     spec.priority: Can change only while the job is waiting to start.
   TrainingProject:
