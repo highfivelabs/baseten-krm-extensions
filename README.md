@@ -164,10 +164,10 @@ identity provider a trust rule names, are refused until they are free.
 in the answer to the call that makes it. A user's Grid limit for the current
 month only is left out too, since a spec would set it again every month.
 
-**Managers of an environment.** Baseten lists administrators, who always have
-access, among an environment's managers and does not say which they are. So a
-manager added outside Kubernetes is not removed until the spec's own list
-changes.
+**Managers of an environment.** `user_ids` is the whole list: a manager added
+outside Kubernetes is taken off again. Baseten lists administrators, who
+always have access, among the managers; the manager reads the team's users to
+tell who they are and leaves them out of the comparison.
 
 ## For agents (MCP)
 

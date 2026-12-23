@@ -5,6 +5,7 @@ package extensions
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -34,6 +35,12 @@ func (x exchange) with(api *rest.Client) {
 	api.HTTP = &client
 }
 
+type asIsKey struct{}
+
+// asIs marks a call an exchange makes itself, for more than the answer it
+// has: neither its body nor its answer is changed.
+func asIs(ctx context.Context) context.Context { return context.WithValue(ctx, asIsKey{}, true) }
+
 type exchangeTransport struct {
 	exchange
 	next http.RoundTripper
@@ -42,6 +49,9 @@ type exchangeTransport struct {
 }
 
 func (t *exchangeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.Context().Value(asIsKey{}) != nil {
+		return t.next.RoundTrip(req)
+	}
 	if t.update != nil && req.Method == http.MethodPatch && req.Body != nil {
 		var err error
 		if req, err = t.rewrite(req); err != nil {

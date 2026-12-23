@@ -5,9 +5,11 @@ package extensions
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/highfivelabs/krm-rest-runtime/descriptor"
@@ -30,13 +32,26 @@ func TestReadsCompareInTheSpecsShape(t *testing.T) {
 		{"managers", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u1"]}}`,
 			`{"manage_access":{"is_restricted":true,"users":[{"user_id":"u1"}]}}`, false},
 		{"administrators are listed too", "TeamEnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u1"]}}`,
-			`{"manage_access":{"is_restricted":true,"users":[{"user_id":"admin"},{"user_id":"u1"}]}}`, false},
+			`{"team_id":"t1","manage_access":{"is_restricted":true,"users":[{"user_id":"admin"},{"user_id":"lead"},{"user_id":"u1"}]}}`, false},
+		{"managers in another order", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u2","u1"]}}`,
+			`{"team_id":"t1","manage_access":{"is_restricted":true,"users":[{"user_id":"u1"},{"user_id":"u2"}]}}`, false},
+		{"administrator named", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["admin"]}}`,
+			`{"team_id":"t1","manage_access":{"is_restricted":true,"users":[{"user_id":"admin"},{"user_id":"lead"}]}}`, false},
+		{"manager added elsewhere", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u1"]}}`,
+			`{"team_id":"t1","manage_access":{"is_restricted":true,"users":[{"user_id":"admin"},{"user_id":"u1"},{"user_id":"u2"}]}}`, true},
+		{"manager nobody lists", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u1"]}}`,
+			`{"team_id":"t1","manage_access":{"is_restricted":true,"users":[{"user_id":"u1"},{"user_id":"gone"}]}}`, true},
 		{"manager missing", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u1","u2"]}}`,
 			`{"manage_access":{"is_restricted":true,"users":[{"user_id":"u1"}]}}`, true},
 		{"unrestricted lists nobody", "EnvironmentGroup", `{"manage_access":{"is_restricted":false,"user_ids":["u1"]}}`,
 			`{"manage_access":{"is_restricted":false,"users":[]}}`, false},
 		{"restriction lifted", "EnvironmentGroup", `{"manage_access":{"is_restricted":true,"user_ids":["u1"]}}`,
 			`{"manage_access":{"is_restricted":false,"users":[]}}`, true},
+
+		{"production by name", "GatewayEndpoint", `{"targets":[{"provider":"BASETEN","model_id":"m1","environment_name":"production"}]}`,
+			`{"targets":[{"provider":"BASETEN","model_id":"m1","environment_name":null}]}`, false},
+		{"another environment", "GatewayEndpoint", `{"targets":[{"provider":"BASETEN","model_id":"m1","environment_name":"production"}]}`,
+			`{"targets":[{"provider":"BASETEN","model_id":"m1","environment_name":"staging"}]}`, true},
 
 		{"classifier", "GridRoute", `{"target":{"type":"INTELLIGENT","route_classifier_id":"c1","tradeoff":"cost"}}`,
 			`{"target":{"type":"INTELLIGENT","route_classifier":{"id":"c1","display_name":"C"},"tradeoff":"cost"}}`, false},
@@ -97,6 +112,34 @@ func TestTrainingCapacityUpdateAnswer(t *testing.T) {
 	}
 }
 
+// teamUsers is team t1's user list, by cursor.
+var teamUsers = map[string]string{
+	"":  `{"items":[{"user_id":"admin","effective_team_role":"ADMIN"},{"user_id":"u1","effective_team_role":"TEAM_MEMBER"}],"pagination":{"has_more":true,"cursor":"2"}}`,
+	"2": `{"items":[{"user_id":"lead","effective_team_role":"TEAM_ADMIN"},{"user_id":"u2","effective_team_role":"TEAM_VIEWER"}],"pagination":{"has_more":false,"cursor":null}}`,
+}
+
+// Without the user list, a manager the spec does not name is an error: not a
+// match, and not an environment that is gone.
+func TestManagersNeedTheUserList(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/users") {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = io.WriteString(w, `{"team_id":"t1","manage_access":{"is_restricted":true,"users":[{"user_id":"u1"},{"user_id":"u2"}]}}`)
+	}))
+	defer srv.Close()
+	api := rest.New(Vendor, srv.URL, map[string]string{"apiKey": "k"})
+	spec := decode(t, `{"manage_access":{"is_restricted":true,"user_ids":["u1"]}}`)
+	if err := environmentManagers(t.Context(), api, nil, nil, spec); err != nil {
+		t.Fatal(err)
+	}
+	_, err := api.Do(t.Context(), http.MethodGet, "/object", nil)
+	if err == nil || errors.Is(err, rest.ErrNotFound) || !strings.Contains(err.Error(), "team.read") {
+		t.Errorf("error %v, want one that names team.read", err)
+	}
+}
+
 // call runs a kind's hooks on spec, as one sync does, then reads (and for a
 // PATCH, sends spec) against an API that always answers answer. It returns
 // the last answer as the reconciler sees it, and the body the API got.
@@ -107,6 +150,10 @@ func call(t *testing.T, kind string, spec map[string]any, method, answer string)
 			sent = decode(t, string(data))
 		}
 		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/v1/teams/t1/users" {
+			_, _ = io.WriteString(w, teamUsers[r.URL.Query().Get("cursor")])
+			return
+		}
 		_, _ = io.WriteString(w, answer)
 	}))
 	defer srv.Close()

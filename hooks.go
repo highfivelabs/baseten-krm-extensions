@@ -6,7 +6,10 @@ package extensions
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/big"
+	"net/http"
+	"net/url"
 	"slices"
 
 	"github.com/highfivelabs/krm-rest-runtime/descriptor"
@@ -20,6 +23,7 @@ import (
 var Hooks = map[string][]reconciler.Hook{
 	"AccessRole":            {roleLists},
 	"EnvironmentGroup":      {environmentManagers},
+	"GatewayEndpoint":       {gatewayEnvironment},
 	"GridRoute":             {routeClassifier},
 	"GridTeamConfiguration": {gridTeamConfiguration},
 	"GridUserConfiguration": {gridUserConfiguration},
@@ -72,10 +76,10 @@ func includedRoles(role map[string]any) []any {
 }
 
 // environmentManagers: a read answers the managers as users, with the
-// administrators, who always have access, among them and nothing to tell
-// them apart. So managers the spec does not name are not drift, and the
-// list means nothing while the environment is not restricted.
-func environmentManagers(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+// administrators, who always have access, among them. The team's user list
+// says who those are: they are not drift, and a manager the spec does not
+// name is. The list means nothing while the environment is not restricted.
+func environmentManagers(ctx context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
 	want, _ := body["manage_access"].(map[string]any)
 	wanted, set := want["user_ids"].([]any)
 	exchange{answer: func(group map[string]any) error {
@@ -83,13 +87,89 @@ func environmentManagers(_ context.Context, api *rest.Client, _ *descriptor.Kind
 		if _, answered := access["users"]; !answered {
 			return nil
 		}
-		access["user_ids"] = ids(access["users"], "user_id")
+		managers := ids(access["users"], "user_id")
+		access["user_ids"] = managers
 		if !set {
 			return nil
 		}
-		missing := func(id any) bool { return !slices.Contains(list(access["user_ids"]), id) }
-		if access["is_restricted"] != true || !slices.ContainsFunc(wanted, missing) {
+		if access["is_restricted"] != true {
 			access["user_ids"] = wanted
+			return nil
+		}
+		if slices.ContainsFunc(managers, notIn(wanted)) {
+			admins, err := administrators(asIs(ctx), api, group["team_id"])
+			if err != nil {
+				return fmt.Errorf("telling the environment's administrators from its other managers: %w", err)
+			}
+			managers = slices.DeleteFunc(managers, func(id any) bool {
+				return slices.Contains(admins, id) && !slices.Contains(wanted, id)
+			})
+			access["user_ids"] = managers
+		}
+		if !slices.ContainsFunc(managers, notIn(wanted)) && !slices.ContainsFunc(wanted, notIn(managers)) {
+			access["user_ids"] = wanted // the same people, in the spec's order
+		}
+		return nil
+	}}.with(api)
+	return nil
+}
+
+// administrators are the users who administer the team, by its own role or
+// the organization's.
+func administrators(ctx context.Context, api *rest.Client, team any) ([]any, error) {
+	id, _ := team.(string)
+	if id == "" {
+		return nil, errors.New("the environment's answer names no team")
+	}
+	var admins []any
+	query := url.Values{"limit": {"1000"}}
+	for {
+		answer, err := api.Do(ctx, http.MethodGet, "/v1/teams/"+url.PathEscape(id)+"/users?"+query.Encode(), nil)
+		if errors.Is(err, rest.ErrNotFound) {
+			// Not passed on: it would read as the environment being gone.
+			return nil, errors.New("Baseten lists no users for the team: the API key needs team.read on it")
+		}
+		if err != nil {
+			return nil, err
+		}
+		page, _ := answer.(map[string]any)
+		for _, u := range list(page["items"]) {
+			user, _ := u.(map[string]any)
+			if role := user["effective_team_role"]; role == "ADMIN" || role == "TEAM_ADMIN" {
+				admins = append(admins, user["user_id"])
+			}
+		}
+		next, _ := page["pagination"].(map[string]any)
+		cursor, _ := next["cursor"].(string)
+		if next["has_more"] != true {
+			return admins, nil
+		}
+		if cursor == "" || cursor == query.Get("cursor") {
+			return nil, errors.New("the team's user list says there is more, and not where")
+		}
+		query.Set("cursor", cursor)
+	}
+}
+
+// notIn reports whether a value is missing from l.
+func notIn(l []any) func(any) bool {
+	return func(v any) bool { return !slices.Contains(l, v) }
+}
+
+// gatewayEnvironment: a target may name the environment production, and a
+// read answers no name for that one.
+func gatewayEnvironment(_ context.Context, api *rest.Client, _ *descriptor.Kind, _ map[string]string, body map[string]any) error {
+	exchange{answer: func(endpoint map[string]any) error {
+		wanted := list(body["targets"])
+		for i, t := range list(endpoint["targets"]) {
+			target, _ := t.(map[string]any)
+			if target == nil || i >= len(wanted) {
+				continue
+			}
+			want, _ := wanted[i].(map[string]any)
+			if want["environment_name"] == "production" && target["environment_name"] == nil {
+				target["environment_name"] = "production"
+			}
 		}
 		return nil
 	}}.with(api)
