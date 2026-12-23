@@ -110,7 +110,7 @@ func (t *exchangeTransport) rewrite(req *http.Request) (*http.Request, error) {
 func (t *exchangeTransport) project(data []byte) ([]byte, error) {
 	seen, err := object(data)
 	if err != nil {
-		return nil, fmt.Errorf("Baseten's answer: %w", err)
+		return nil, fmt.Errorf("reading Baseten's answer: %w", err)
 	}
 	t.seen = seen
 	if t.answer == nil {

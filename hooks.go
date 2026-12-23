@@ -135,7 +135,7 @@ func administrators(ctx context.Context, api *rest.Client, team any) ([]any, err
 		answer, err := api.Do(ctx, http.MethodGet, "/v1/teams/"+url.PathEscape(id)+"/users?"+query.Encode(), nil)
 		if errors.Is(err, rest.ErrNotFound) {
 			// Not passed on: it would read as the environment being gone.
-			return nil, errors.New("Baseten lists no users for the team: the API key needs team.read on it")
+			return nil, errors.New("no users listed for the team: the Baseten API key needs team.read on it")
 		}
 		if err != nil {
 			return nil, err
